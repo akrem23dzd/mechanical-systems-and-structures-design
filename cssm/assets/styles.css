@@ -361,6 +361,12 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .projects_dossier p,.projects_dossier li {line-height:1.65; color:var(--sub);margin:0 0 .45rem;}
 .projects_dossier ul,.projects_dossier ol {list-style:disc;padding-left:1.3rem;}
 .projects_dossier ol {list-style:decimal;}
+.projects_stageNumber {color:var(--action);font-variant-numeric:tabular-nums;}
+.projects_methodLink {display:inline-block;margin-top:1rem;color:var(--action);text-decoration:underline;text-underline-offset:.22em;}
+.projects_sourceNote {color:var(--sub);line-height:1.65;}
+.projects_workPlan {margin-top:1rem;}
+.projects_workPlan summary {color:var(--action);cursor:pointer;text-decoration:underline;text-underline-offset:.22em;}
+.projects_workPlan ol {margin-top:.6rem;}
 @media(max-width:860px){.projects_grid{grid-template-columns:repeat(2,minmax(0,1fr))}.projects_searchBar{flex-wrap:wrap}.projects_searchBar label{flex:1 1 220px}}
 @media(max-width:700px){.projects_grid,.projects_sheet,.projects_dossier{grid-template-columns:1fr}.projects_searchBar{display:grid}.projects_intro{margin-bottom:1.7rem}.projects_count{padding-top:1.5rem}}
 @media(prefers-reduced-motion:reduce){.projects_card{transition:none}}
