@@ -680,6 +680,7 @@ async function ProjectsPage({
     valid
   } = (0, _search.readProjectSearch)(await searchParams);
   const projects = valid ? (0, _catalog.filterProjects)((0, _catalog.listPublicProjects)(), query, domain) : [];
+  const ordered = [...projects.filter(p => p.progress === "proposé"), ...projects.filter(p => p.progress !== "proposé")];
   return /*#__PURE__*/(0, _jsxRuntime.jsxs)("main", {
     className: styles.page,
     children: [/*#__PURE__*/(0, _jsxRuntime.jsxs)("header", {
@@ -690,7 +691,7 @@ async function ProjectsPage({
       }), /*#__PURE__*/(0, _jsxRuntime.jsx)("h1", {
         children: "Projets d\u2019ing\xE9nierie"
       }), /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
-        children: "Explorez des dossiers de conception, de calcul et de simulation. Les \xE9tudes de d\xE9monstration illustrent le format des futures r\xE9alisations."
+        children: "Parcourez les projets propos\xE9s et les \xE9tudes de d\xE9monstration en conception m\xE9canique, en simulation et en programmation scientifique."
       }), /*#__PURE__*/(0, _jsxRuntime.jsx)(_link.default, {
         className: styles.methodLink,
         href: "/methodologie",
@@ -745,7 +746,7 @@ async function ProjectsPage({
       })]
     }), projects.length ? /*#__PURE__*/(0, _jsxRuntime.jsx)("div", {
       className: styles.grid,
-      children: projects.map(project => /*#__PURE__*/(0, _jsxRuntime.jsx)(_projectCard.ProjectCard, {
+      children: ordered.map(project => /*#__PURE__*/(0, _jsxRuntime.jsx)(_projectCard.ProjectCard, {
         project: project
       }, project.id))
     }) : /*#__PURE__*/(0, _jsxRuntime.jsxs)("div", {
@@ -809,10 +810,11 @@ async function generateMetadata({
 async function ProjectPage({
   params
 }) {
-  var _project$cad, _project$analytical, _project$simulation, _project$optimization, _view$src, _view$alt, _view$caption;
+  var _project$cad, _project$analytical, _project$simulation, _project$optimization, _project$plannedDeliv, _view$src, _view$alt, _view$caption;
   const project = (0, _catalog.getPublicProject)((await params).slug);
   if (!project) (0, _navigation.notFound)();
   const view = project.conceptView;
+  const proposed = project.progress === "proposé";
   const sections = {
     "cahier-des-charges": /*#__PURE__*/(0, _jsxRuntime.jsxs)(_jsxRuntime.Fragment, {
       children: [/*#__PURE__*/(0, _jsxRuntime.jsx)("h3", {
@@ -889,16 +891,26 @@ async function ProjectPage({
         children: project.conclusion
       })]
     }),
-    livrables: project.files.length ? /*#__PURE__*/(0, _jsxRuntime.jsx)("ul", {
-      children: project.files.map(file => /*#__PURE__*/(0, _jsxRuntime.jsx)("li", {
-        children: file.publicUrl ? /*#__PURE__*/(0, _jsxRuntime.jsx)("a", {
-          className: styles.textLink,
-          href: file.publicUrl,
-          children: file.title
-        }) : file.title
-      }, file.id))
-    }) : /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
-      children: "Aucun rapport ni fichier technique publi\xE9 pour cette \xE9tude."
+    livrables: /*#__PURE__*/(0, _jsxRuntime.jsxs)(_jsxRuntime.Fragment, {
+      children: [!!((_project$plannedDeliv = project.plannedDeliverables) !== null && _project$plannedDeliv !== void 0 && _project$plannedDeliv.length) && /*#__PURE__*/(0, _jsxRuntime.jsxs)(_jsxRuntime.Fragment, {
+        children: [/*#__PURE__*/(0, _jsxRuntime.jsx)("h3", {
+          children: "Livrables attendus"
+        }), /*#__PURE__*/(0, _jsxRuntime.jsx)("ul", {
+          children: project.plannedDeliverables.map(item => /*#__PURE__*/(0, _jsxRuntime.jsx)("li", {
+            children: item
+          }, item))
+        })]
+      }), project.files.length > 0 ? /*#__PURE__*/(0, _jsxRuntime.jsx)("ul", {
+        children: project.files.map(file => /*#__PURE__*/(0, _jsxRuntime.jsx)("li", {
+          children: file.publicUrl ? /*#__PURE__*/(0, _jsxRuntime.jsx)("a", {
+            className: styles.textLink,
+            href: file.publicUrl,
+            children: file.title
+          }) : file.title
+        }, file.id))
+      }) : /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
+        children: "Aucun rapport ni fichier technique publi\xE9 pour cette \xE9tude."
+      })]
     })
   };
   return /*#__PURE__*/(0, _jsxRuntime.jsxs)("main", {
@@ -920,7 +932,9 @@ async function ProjectPage({
       className: styles.intro,
       children: [/*#__PURE__*/(0, _jsxRuntime.jsxs)("div", {
         className: styles.eyebrow,
-        children: [project.field, " ", project.demo && /*#__PURE__*/(0, _jsxRuntime.jsx)("span", {
+        children: [project.field, " ", proposed ? /*#__PURE__*/(0, _jsxRuntime.jsx)("span", {
+          children: " / Projet propos\xE9"
+        }) : project.demo && /*#__PURE__*/(0, _jsxRuntime.jsx)("span", {
           children: " / D\xE9monstration"
         })]
       }), /*#__PURE__*/(0, _jsxRuntime.jsx)("h1", {
@@ -966,9 +980,15 @@ async function ProjectPage({
           }), /*#__PURE__*/(0, _jsxRuntime.jsx)("dd", {
             children: project.skills.join(" · ")
           }), /*#__PURE__*/(0, _jsxRuntime.jsx)("dt", {
-            children: project.demo ? "Outils envisagés" : "Outils et logiciels"
+            children: proposed || project.demo ? "Outils envisagés" : "Outils et logiciels"
           }), /*#__PURE__*/(0, _jsxRuntime.jsx)("dd", {
             children: project.tools.join(" · ")
+          }), project.sourceReference && /*#__PURE__*/(0, _jsxRuntime.jsxs)(_jsxRuntime.Fragment, {
+            children: [/*#__PURE__*/(0, _jsxRuntime.jsx)("dt", {
+              children: "R\xE9f\xE9rence du sujet"
+            }), /*#__PURE__*/(0, _jsxRuntime.jsx)("dd", {
+              children: project.sourceReference
+            })]
           }), project.courses.length > 0 && /*#__PURE__*/(0, _jsxRuntime.jsxs)(_jsxRuntime.Fragment, {
             children: [/*#__PURE__*/(0, _jsxRuntime.jsx)("dt", {
               children: "Mati\xE8res associ\xE9es"
@@ -1555,7 +1575,7 @@ function DashboardPreview({
           }), /*#__PURE__*/(0, _jsxRuntime.jsx)("strong", {
             children: projects.length
           }), /*#__PURE__*/(0, _jsxRuntime.jsx)("span", {
-            children: "Projets d\u2019exemple"
+            children: "Projets au catalogue"
           })]
         }), /*#__PURE__*/(0, _jsxRuntime.jsxs)("div", {
           className: styles.metric,
@@ -1581,7 +1601,7 @@ function DashboardPreview({
       }), active === "overview" || active === "projects" ? /*#__PURE__*/(0, _jsxRuntime.jsxs)("section", {
         className: styles.panel,
         children: [/*#__PURE__*/(0, _jsxRuntime.jsx)("h2", {
-          children: "Projets de d\xE9monstration"
+          children: "Catalogue des projets"
         }), /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
           children: "Ouvrir une fiche pour consulter son contenu public."
         }), /*#__PURE__*/(0, _jsxRuntime.jsx)("ul", {
@@ -1841,7 +1861,10 @@ function ProjectCard({
               size: 16,
               "aria-hidden": true
             }), project.field]
-          }), project.demo && /*#__PURE__*/(0, _jsxRuntime.jsx)("span", {
+          }), project.progress === "proposé" ? /*#__PURE__*/(0, _jsxRuntime.jsx)("span", {
+            className: styles.demo,
+            children: "Projet propos\xE9"
+          }) : project.demo && /*#__PURE__*/(0, _jsxRuntime.jsx)("span", {
             className: styles.demo,
             children: "D\xE9monstration"
           })]
@@ -2882,6 +2905,8 @@ function selectPublicProjects(records) {
       optimization: project.optimization,
       difficulties: project.difficulties,
       tools: project.tools,
+      sourceReference: project.sourceReference,
+      plannedDeliverables: project.plannedDeliverables,
       results: project.results,
       validation: project.validation,
       conclusion: project.conclusion,
@@ -2975,6 +3000,15 @@ const example = {
   progress: "en cours",
   completedOn: null
 };
+const proposal = {
+  demo: false,
+  featured: false,
+  visibility: "public",
+  status: "published",
+  progress: "proposé",
+  completedOn: null
+};
+const sourceTitle = "Proposition de projets individuels en génie mécanique";
 const projectExamples = exports.projectExamples = [{
   ...example,
   courses: [course(7, "CSSM.7.3")],
@@ -3071,6 +3105,96 @@ const projectExamples = exports.projectExamples = [{
   results: "La coupe rend visible le faisceau de tubes et sa calandre. Les performances nécessitent des conditions de fonctionnement renseignées.",
   validation: "Vérifier la conservation de l’énergie ainsi que le sens du transfert. Comparer la surface calculée à celle du faisceau envisagé.",
   conclusion: "Le dossier peut ensuite intégrer les pertes de charge et l’encrassement pour confronter les choix thermiques et hydrauliques."
+}, {
+  ...proposal,
+  files: [],
+  courses: [course(7, "CSSM.7.4"), course(8, "CSSM.8.3")],
+  id: "5b7d20bc-5ec6-45e2-9088-dab998ce1828",
+  slug: "bielle-manivelle",
+  title: "Cinématique et dynamique d’un système bielle-manivelle",
+  summary: "Suivre le piston pendant un tour de manivelle et comparer son mouvement calculé à celui d’un assemblage simulé.",
+  field: "Cinématique",
+  categories: ["dynamique", "cao", "programmation"],
+  tags: ["Piston", "Moteur", "Bielle-manivelle"],
+  skills: ["Fermeture géométrique", "Analyse du mouvement"],
+  cover: "/images/projets/bielle-manivelle.webp",
+  coverAlt: "Schéma d’une manivelle en bleu reliée par une bielle jaune à un piston guidé en translation.",
+  caption: "Schéma cinématique de principe. Les points O, A et B repèrent le bâti, le maneton et l’axe du piston.",
+  sourceReference: sourceTitle + ", sujet 05, § 3.5, p. 7–8.",
+  problem: "Comment la géométrie du mécanisme et la vitesse de rotation déterminent-elles le déplacement, la vitesse et l’accélération du piston ?",
+  objectives: ["Établir la loi de position en fonction de l’angle de manivelle.", "Calculer la vitesse et l’accélération sur un cycle.", "Relier l’accélération à l’effort d’inertie pour une masse alternative donnée."],
+  requirements: "Fixer le rayon de manivelle, la longueur de bielle et la vitesse d’entrée. Préciser l’origine du déplacement et le sens de rotation.",
+  method: ["Identifier les pivots et la glissière.", "Établir les équations puis les évaluer sur un tour.", "Comparer les courbes au mouvement de l’assemblage."],
+  cad: "Construire le bâti, la manivelle, la bielle et le piston. Contraindre les trois pivots et le guidage rectiligne pour conserver un seul mouvement indépendant.",
+  analytical: "Écrire la fermeture géométrique du mécanisme plan. Dériver la position par rapport au temps et conserver la même convention de signe pour les trois courbes.",
+  assumptions: "Première étude avec pièces rigides, axe du piston passant par le centre de rotation, liaisons idéales et vitesse angulaire constante.",
+  tools: ["SolidWorks Motion", "Python", "NumPy"],
+  simulation: "Imposer la rotation de la manivelle, enregistrer les trois grandeurs au centre de l’axe du piston et synchroniser l’origine angulaire avec le calcul Python.",
+  validation: "Vérifier que la course vaut deux fois le rayon et que la vitesse s’annule aux deux points morts. Comparer ensuite les courbes sur tout le cycle.",
+  optimization: "Le sujet porte sur l’analyse du mouvement. Une étude complémentaire peut comparer plusieurs longueurs de bielle à course égale.",
+  results: "Les résultats attendus sont les trois courbes sur un tour, les positions des extrema et les écarts entre calcul et simulation.",
+  conclusion: "L’estimation des efforts d’inertie dépend des masses renseignées. Les efforts de combustion et les frottements demanderaient un modèle supplémentaire.",
+  plannedDeliverables: ["Assemblage CAO et animation d’un tour.", "Équations, script Python et courbes de position, vitesse et accélération.", "Rapport de comparaison cinématique et dynamique."]
+}, {
+  ...proposal,
+  files: [],
+  courses: [course(7, "CSSM.7.7"), course(8, "CSSM.8.1")],
+  id: "41d92675-7a82-4948-a997-776b980e773b",
+  slug: "solveur-mef-python",
+  title: "Solveur par éléments finis en Python",
+  summary: "Programmer l’assemblage de la matrice de rigidité, puis vérifier les déplacements et les réactions sur une barre et un treillis plan.",
+  field: "Calcul scientifique",
+  categories: ["programmation", "structures", "simulation"],
+  tags: ["Éléments finis", "Treillis", "Python", "MEF"],
+  skills: ["Assemblage matriciel", "Validation numérique"],
+  cover: "/images/projets/solveur-mef.webp",
+  coverAlt: "Treillis plan triangulé à cinq nœuds, articulé à gauche et posé sur un appui mobile à droite, avec une charge verticale.",
+  caption: "Cas d’essai proposé pour le solveur. Les numéros identifient les nœuds, les segments représentent les éléments de barre.",
+  sourceReference: sourceTitle + ", sujet 07, § 3.7, p. 8–9.",
+  problem: "Comment passer des raideurs élémentaires à des déplacements nodaux et à des réactions d’appui vérifiables ?",
+  objectives: ["Traiter un ressort puis une barre en traction.", "Assembler un treillis bidimensionnel.", "Retrouver les réactions d’appui et les efforts axiaux."],
+  requirements: "Définir les coordonnées, la connectivité, les sections, les modules d’Young, les charges et les déplacements imposés dans un système d’unités cohérent.",
+  method: ["Valider un élément isolé.", "Assembler les contributions selon les degrés de liberté.", "Comparer plusieurs cas de charge à des solutions de référence."],
+  cad: "La géométrie du treillis est décrite par un tableau de nœuds et de barres. Un dessin coté et une table de connectivité suffisent pour ce modèle filaire.",
+  analytical: "Utiliser l’allongement FL/(EA) d’une barre uniforme en traction comme référence. Pour un treillis isostatique, calculer les réactions par équilibre global.",
+  assumptions: "Élasticité linéaire, petites déformations et nœuds articulés. Les éléments de treillis transmettent des efforts axiaux.",
+  tools: ["Python", "NumPy", "Matplotlib", "Abaqus/CAE"],
+  simulation: "Transformer chaque matrice élémentaire dans le repère global, assembler K, imposer les appuis et résoudre les déplacements libres. Reconstituer les réactions et tracer la déformée.",
+  validation: "Comparer déplacements et réactions au cas analytique, puis au même modèle dans Abaqus. Vérifier l’équilibre des charges et des réactions dans les deux directions.",
+  optimization: "La priorité est la justesse du solveur. Une extension aux triangles plans à trois nœuds peut être étudiée après validation des barres.",
+  results: "Pour chaque cas d’essai, le dossier devra présenter la déformée avec son facteur d’amplification et un tableau des valeurs calculées et de référence.",
+  conclusion: "La comparaison doit porter sur des éléments, des appuis et des charges équivalents. Un accord sur la barre seule ne valide pas le treillis complet.",
+  plannedDeliverables: ["Code Python documenté et bibliothèque de calcul.", "Jeux d’essais, tracés des déformées et tableaux de comparaison.", "Rapport de formulation et de validation analytique et numérique."]
+}, {
+  ...proposal,
+  files: [],
+  courses: [course(8, "CSSM.8.4"), course(8, "CSSM.8.10")],
+  id: "eb271f98-e37f-4c5c-b70b-f1ef7acfafba",
+  slug: "analyse-vibratoire-machine-tournante",
+  title: "Analyse vibratoire d’une machine tournante",
+  summary: "Passer d’un signal temporel à son spectre pour comparer des états de fonctionnement et étudier les limites d’un diagnostic vibratoire.",
+  field: "Vibrations et maintenance",
+  categories: ["dynamique", "programmation"],
+  tags: ["FFT", "Machine tournante", "Maintenance", "Spectre"],
+  skills: ["Traitement du signal", "Analyse fréquentielle"],
+  cover: "/images/projets/analyse-vibratoire.webp",
+  coverAlt: "Signal synthétique et spectre correspondant montrant deux composantes à 25 et 50 hertz.",
+  caption: "Exemple synthétique à 25 et 50 Hz, en amplitude normalisée. Ces courbes illustrent la lecture d’un spectre.",
+  sourceReference: sourceTitle + ", sujet 12, § 3.12, p. 12–13.",
+  problem: "Quelles composantes fréquentielles changent entre deux régimes de fonctionnement, et quelles informations complémentaires permettent de les interpréter ?",
+  objectives: ["Générer des signaux de référence et des scénarios de balourd ou de désalignement.", "Extraire les composantes par FFT.", "Préparer une comparaison avec des mesures d’accéléromètre si elles deviennent disponibles."],
+  requirements: "Consigner la vitesse de rotation, la fréquence d’échantillonnage et la durée d’acquisition. Pour une mesure réelle, relever aussi la position, l’orientation et les unités du capteur.",
+  method: ["Définir les composantes du signal de référence.", "Comparer les signaux temporels et leurs spectres à vitesse connue.", "Étudier l’influence du bruit et de la durée d’observation."],
+  cad: "La première phase utilise des signaux synthétiques. Pour une acquisition sur machine, un schéma de l’arbre, des paliers et du capteur précisera la direction de mesure.",
+  analytical: "Convertir la vitesse de rotation en fréquence de passage et repérer ses multiples. Relier la résolution fréquentielle à la durée d’observation.",
+  assumptions: "Commencer par un régime stationnaire à vitesse connue. Une variation de vitesse pendant l’acquisition modifierait la lecture des raies.",
+  tools: ["Python", "NumPy", "SciPy", "Accéléromètre en option"],
+  simulation: "Générer des signaux dont les fréquences et amplitudes sont connues. Varier une composante à la fois, ajouter du bruit puis comparer les spectres sur des axes identiques.",
+  validation: "Vérifier que la FFT retrouve les composantes injectées avant d’interpréter un signal inconnu. Confronter toute hypothèse de défaut au régime et aux observations de la machine.",
+  optimization: "Aucune modification mécanique n’est prévue. Le choix de la fenêtre et de la durée d’acquisition relève du réglage de la méthode de mesure.",
+  results: "Le dossier comparera les formes d’onde, les fréquences dominantes et les amplitudes dans chaque scénario. Une raie isolée ne suffit pas à attribuer un défaut précis.",
+  conclusion: "Les signaux synthétiques servent à vérifier le traitement. Un diagnostic sur machine demanderait des mesures répétées et un état de référence comparable.",
+  plannedDeliverables: ["Script Python de traitement et signaux d’essai.", "Courbes temporelles, spectres et comparaison des états.", "Interface de visualisation et rapport sur les limites du diagnostic."]
 }];
 
 },
