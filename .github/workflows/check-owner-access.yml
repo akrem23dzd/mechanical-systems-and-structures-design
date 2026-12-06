@@ -1,0 +1,23 @@
+name: Check portfolio write access
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/check-owner-access.yml']
+permissions: {}
+jobs:
+  access:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify that only the repository owner has write access
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          OWNER_ID: ${{ github.repository_owner_id }}
+        run: |
+          set -euo pipefail
+          gh api --paginate --slurp "repos/$REPOSITORY/collaborators?affiliation=all&per_page=100" > "$RUNNER_TEMP/members.json"
+          jq -e --argjson owner "$OWNER_ID" 'flatten | any(.id == $owner and .permissions.admin == true)' "$RUNNER_TEMP/members.json" >/dev/null
+          count=$(jq --argjson owner "$OWNER_ID" '[.[][] | select(.id != $owner and (.permissions.push or .permissions.admin or .permissions.maintain))] | length' "$RUNNER_TEMP/members.json")
+          echo "Additional accounts with write access: $count"
+          test "$count" -eq 0
