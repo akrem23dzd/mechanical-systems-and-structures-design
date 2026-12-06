@@ -1894,16 +1894,47 @@ function readPaths(value) {
     numeric: true
   }));
 }
+function UploadActions({
+  folder,
+  stage
+}) {
+  const destination = repository + "/upload/main/" + folder + "/" + stage.id;
+  return /*#__PURE__*/(0, _jsxRuntime.jsxs)("div", {
+    className: styles.uploadActions,
+    role: "group",
+    "aria-label": "Ajouter des pièces à l’étape « " + stage.title + " »",
+    children: [/*#__PURE__*/(0, _jsxRuntime.jsxs)("a", {
+      className: styles.uploadDoc,
+      href: destination + "/documents",
+      target: "_blank",
+      rel: "noopener noreferrer",
+      children: [/*#__PURE__*/(0, _jsxRuntime.jsx)(_lucideReact.FileUp, {
+        size: 19,
+        "aria-hidden": true
+      }), "Ajouter un fichier"]
+    }), /*#__PURE__*/(0, _jsxRuntime.jsxs)("a", {
+      className: styles.uploadPhoto,
+      href: destination + "/images",
+      target: "_blank",
+      rel: "noopener noreferrer",
+      children: [/*#__PURE__*/(0, _jsxRuntime.jsx)(_lucideReact.ImagePlus, {
+        size: 19,
+        "aria-hidden": true
+      }), "Ajouter des images"]
+    })]
+  });
+}
 function ProjectDossier({
   slug,
   sections
 }) {
+  var _dossierStages$find;
   const [stage, setStage] = (0, _react.useState)("cahier-des-charges");
   const [paths, setPaths] = (0, _react.useState)([]);
   const [status, setStatus] = (0, _react.useState)("loading");
   const [refresh, setRefresh] = (0, _react.useState)(0);
   const sourceFolder = "cssm/pieces-projets/" + slug;
-  const uploadUrl = repository + "/upload/main/" + sourceFolder + "/" + stage;
+  const selectedStage = (_dossierStages$find = _methodology.dossierStages.find(s => s.id === stage)) !== null && _dossierStages$find !== void 0 ? _dossierStages$find : _methodology.dossierStages[0];
   const assetFolder = "/pieces-projets/" + slug + "/";
   (0, _react.useEffect)(() => {
     const controller = new AbortController();
@@ -1937,7 +1968,7 @@ function ProjectDossier({
         children: [/*#__PURE__*/(0, _jsxRuntime.jsx)("h2", {
           children: "Documents et images du projet"
         }), /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
-          children: "Choisissez une \xE9tape, ajoutez vos fichiers sur GitHub, puis confirmez avec \xAB Commit changes \xBB. Apr\xE8s publication, ils apparaissent dans cette \xE9tape."
+          children: "D\xE9posez un plan, un mod\xE8le CAO, un fichier de simulation ou une image depuis l\u2019\xE9tape concern\xE9e ou choisissez-la ici. Confirmez avec \xAB Commit changes \xBB sur GitHub pour publier la pi\xE8ce dans cette \xE9tape."
         })]
       }), /*#__PURE__*/(0, _jsxRuntime.jsxs)("label", {
         className: styles.stageSelect,
@@ -1949,27 +1980,9 @@ function ProjectDossier({
             children: [index + 1, ". ", s.title]
           }, s.id))
         })]
-      }), /*#__PURE__*/(0, _jsxRuntime.jsxs)("div", {
-        className: styles.uploadActions,
-        children: [/*#__PURE__*/(0, _jsxRuntime.jsxs)("a", {
-          className: styles.uploadDoc,
-          href: uploadUrl + "/documents",
-          target: "_blank",
-          rel: "noopener noreferrer",
-          children: [/*#__PURE__*/(0, _jsxRuntime.jsx)(_lucideReact.FileUp, {
-            size: 19,
-            "aria-hidden": true
-          }), "Ajouter un document ou un plan"]
-        }), /*#__PURE__*/(0, _jsxRuntime.jsxs)("a", {
-          className: styles.uploadPhoto,
-          href: uploadUrl + "/images",
-          target: "_blank",
-          rel: "noopener noreferrer",
-          children: [/*#__PURE__*/(0, _jsxRuntime.jsx)(_lucideReact.ImagePlus, {
-            size: 19,
-            "aria-hidden": true
-          }), "Ajouter des images"]
-        })]
+      }), /*#__PURE__*/(0, _jsxRuntime.jsx)(UploadActions, {
+        folder: sourceFolder,
+        stage: selectedStage
       }), /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
         className: styles.uploadNote,
         children: "D\xE9p\xF4t public \xB7 Compte GitHub avec acc\xE8s en \xE9criture \xB7 25 Mio par fichier dans le navigateur."
@@ -1991,12 +2004,17 @@ function ProjectDossier({
         const files = paths.filter(path => path.startsWith(s.id + "/"));
         return /*#__PURE__*/(0, _jsxRuntime.jsxs)("section", {
           id: s.id,
+          "aria-labelledby": s.id + "-titre",
           children: [/*#__PURE__*/(0, _jsxRuntime.jsxs)("h2", {
+            id: s.id + "-titre",
             children: [/*#__PURE__*/(0, _jsxRuntime.jsxs)("span", {
               className: styles.stageNumber,
               children: [index + 1, "."]
             }), " ", s.title]
-          }), sections[s.id], files.length > 0 && /*#__PURE__*/(0, _jsxRuntime.jsxs)("div", {
+          }), sections[s.id], /*#__PURE__*/(0, _jsxRuntime.jsx)(UploadActions, {
+            folder: sourceFolder,
+            stage: s
+          }), files.length > 0 && /*#__PURE__*/(0, _jsxRuntime.jsxs)("div", {
             className: styles.stageFiles,
             children: [/*#__PURE__*/(0, _jsxRuntime.jsx)("h3", {
               children: "Pi\xE8ces jointes"
