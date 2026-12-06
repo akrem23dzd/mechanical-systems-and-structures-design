@@ -1,6 +1,12 @@
-name: Check portfolio write access
+name: Accès propriétaire du portfolio
+run-name: ${{ inputs.device && format('CSSM device {0}', inputs.device) || 'Vérification des droits du portfolio' }}
 on:
   workflow_dispatch:
+    inputs:
+      device:
+        description: Code affiché dans votre propre navigateur
+        type: string
+        required: true
   push:
     branches: [main]
     paths: ['.github/workflows/check-owner-access.yml']
@@ -9,6 +15,17 @@ jobs:
   access:
     runs-on: ubuntu-latest
     steps:
+      - name: Verify the account and browser approval request
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          ACTOR_ID: ${{ github.actor_id }}
+          INITIATOR_ID: ${{ github.repository_owner_id }}
+          DEVICE: ${{ inputs.device }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/main
+          test "$ACTOR_ID" = "$INITIATOR_ID"
+          [[ "$DEVICE" =~ ^[0-9a-f]{64}$ ]]
       - name: Verify that only the repository owner has write access
         env:
           GH_TOKEN: ${{ github.token }}
