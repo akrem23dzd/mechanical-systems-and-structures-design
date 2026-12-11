@@ -815,6 +815,18 @@ async function ProjectPage({
   if (!project) (0, _navigation.notFound)();
   const view = project.conceptView;
   const proposed = project.progress === "proposé";
+  const drawing = project.files.find(file => file.id === project.coverDocumentId && file.publicUrl);
+  const dossierLinks = (0, _jsxRuntime.jsxs)(_jsxRuntime.Fragment, {
+    children: [/*#__PURE__*/(0, _jsxRuntime.jsx)(_link.default, {
+        className: styles.methodLink,
+        href: "/methodologie",
+        children: "Consulter la m\xE9thodologie commune"
+      }), /*#__PURE__*/(0, _jsxRuntime.jsx)("a", {
+        className: styles.attachmentJump,
+        href: "#ajouter-des-fichiers",
+        children: "Ajouter des fichiers"
+      })]
+  });
   const sections = {
     "cahier-des-charges": /*#__PURE__*/(0, _jsxRuntime.jsxs)(_jsxRuntime.Fragment, {
       children: [/*#__PURE__*/(0, _jsxRuntime.jsx)("h3", {
@@ -941,15 +953,7 @@ async function ProjectPage({
         children: project.title
       }), /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
         children: project.summary
-      }), /*#__PURE__*/(0, _jsxRuntime.jsx)(_link.default, {
-        className: styles.methodLink,
-        href: "/methodologie",
-        children: "Consulter la m\xE9thodologie commune"
-      }), /*#__PURE__*/(0, _jsxRuntime.jsx)("a", {
-        className: styles.attachmentJump,
-        href: "#ajouter-des-fichiers",
-        children: "Ajouter des fichiers"
-      })]
+      }), !drawing && dossierLinks]
     }), /*#__PURE__*/(0, _jsxRuntime.jsxs)("div", {
       className: styles.sheet,
       children: [/*#__PURE__*/(0, _jsxRuntime.jsxs)("figure", {
@@ -962,7 +966,10 @@ async function ProjectPage({
           height: view ? 482 : 587,
           sizes: "(max-width: 700px) 94vw, (max-width: 1250px) 62vw, 760px"
         }), /*#__PURE__*/(0, _jsxRuntime.jsx)("figcaption", {
-          children: (_view$caption = view === null || view === void 0 ? void 0 : view.caption) !== null && _view$caption !== void 0 ? _view$caption : project.caption
+          children: [(_view$caption = view === null || view === void 0 ? void 0 : view.caption) !== null && _view$caption !== void 0 ? _view$caption : project.caption,
+            drawing && (0, _jsxRuntime.jsx)("p", { children: (0, _jsxRuntime.jsx)("a", {
+              className: styles.textLink, href: drawing.publicUrl, children: "Ouvrir le schéma en PDF"
+            }) })]
         })]
       }), /*#__PURE__*/(0, _jsxRuntime.jsxs)("aside", {
         className: styles.record,
@@ -1003,7 +1010,7 @@ async function ProjectPage({
               }, c.semester + c.title))
             })]
           })]
-        })]
+        }), drawing && dossierLinks]
       })]
     }), /*#__PURE__*/(0, _jsxRuntime.jsx)(_projectDossier.ProjectDossier, {
       slug: project.slug,
@@ -3070,6 +3077,7 @@ function selectPublicProjects(records) {
       cover: project.cover,
       coverAlt: project.coverAlt,
       caption: project.caption,
+      coverDocumentId: project.coverDocumentId,
       problem: project.problem,
       objectives: project.objectives,
       requirements: project.requirements,
@@ -3283,19 +3291,21 @@ const projectExamples = exports.projectExamples = [{
   conclusion: "Le dossier peut ensuite intégrer les pertes de charge et l’encrassement pour confronter les choix thermiques et hydrauliques."
 }, {
   ...proposal,
-  files: [],
+  coverDocumentId: "etau-schema",
+  files: [{ id: "etau-schema", title: "Schéma de principe de l’étau (PDF)", visibility: "public",
+    publicUrl: "https://akrem23dzd.github.io/mechanical-systems-and-structures-design/cssm/pieces-projets/etau-mecanique/cao/documents/Etau%20-%20schema%20de%20principe.pdf" }],
   courses: [course(7, "CSSM.7.3"), course(9, "CSSM.9.2")],
   id: "b432f2c8-2899-4e7a-86a3-4cb9ce2e0be8",
   slug: "etau-mecanique",
-  title: "Conception et modélisation d’un étau mécanique",
-  summary: "Transformer la rotation d’une vis en déplacement du mors mobile, puis vérifier la course, le guidage et les jeux de l’assemblage.",
+  title: "Étau mécanique à vis",
+  summary: "Étudier la course du mors mobile à partir d’un schéma en coupe du mécanisme vis-écrou.",
   field: "Construction mécanique",
   categories: ["cao", "fabrication"],
   tags: ["Étau", "Serrage", "Vis-écrou"],
   skills: ["Tolérancement", "Dessin d’ensemble"],
   cover: "/images/projets/etau-mecanique.webp",
   coverAlt: "Coupe de principe d’un étau montrant les deux mors, la vis de manœuvre et l’écrou fixe.",
-  caption: "Principe retenu pour l’étude : l’écrou est solidaire du bâti et la vis entraîne le mors mobile, guidé en translation.",
+  caption: "En jaune, la vis tourne dans l’écrou fixé au bâti bleu. Elle entraîne le mors mobile vers le mors fixe pour serrer la pièce.",
   sourceReference: sourceTitle + ", sujet 02, § 3.2, p. 4–5.",
   problem: "Comment obtenir l’ouverture et le serrage demandés tout en maintenant les faces des mors parallèles ?",
   objectives: ["Identifier les liaisons du corps, de la vis et du mors mobile.", "Choisir les jeux du guidage.", "Produire les plans nécessaires au montage."],
