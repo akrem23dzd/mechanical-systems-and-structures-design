@@ -12,6 +12,15 @@ const mount = '/mechanical-systems-and-structures-design/';
 const origin = 'https://portfolio.test';
 const drawing = 'cssm/pieces-projets/etau-mecanique/cao/';
 const reviewedAssets = new Map([
+  ['cssm/pieces-projets/reducteur-a-engrenages/cao/documents/reducteur-a-engrenages.pdf', '034618d69cbea1c161dbbd88cbae1003bf17e13f'],
+  ['cssm/pieces-projets/support-mecanique/cao/documents/support-mecanique.pdf', '94461c41214beb87d9b022df27020cc3c4c730c5'],
+  ['cssm/pieces-projets/echangeur-thermique/cao/documents/echangeur-thermique.pdf', '19529bda9846a7105e464e09dbac548ea237331e'],
+  ['cssm/pieces-projets/pince-robotique-parallele/cao/documents/pince-robotique-parallele.pdf', 'fab010f79bd45a4f08b125699c1fc1d772723433'],
+  ['cssm/pieces-projets/flambement-structure-metallique/calcul-analytique/documents/flambement-structure-metallique.pdf', '302be62500e5f43eab8618fae993946c041900d5'],
+  ['cssm/pieces-projets/plaque-composite-stratifiee/cao/documents/plaque-composite-stratifiee.pdf', 'db18e35082c941e1d9a8295bf59c225e2de834a3'],
+  ['cssm/pieces-projets/bielle-manivelle/cao/documents/bielle-manivelle.pdf', 'cf2d9f271bed9c580c8c8151293e2f257f24eb58'],
+  ['cssm/pieces-projets/solveur-mef-python/simulation/documents/solveur-mef-python.pdf', '37b4f1cbc2f36afa7c3fd64f31d19e680d94c3a9'],
+  ['cssm/pieces-projets/analyse-vibratoire-machine-tournante/simulation/documents/analyse-vibratoire-machine-tournante.pdf', '3fda6b94696f15dfa4e6defd81ea8bbcb5770f22'],
   [drawing + 'documents/Etau - schema de principe.pdf', '23f24adb390f0e379adcbb82fa71fbc2bbf06e27'],
   [drawing + 'images/Etau - schema de principe.webp', 'f554131edff452ad504f858aa89424cc3f7d4919'],
 ]);

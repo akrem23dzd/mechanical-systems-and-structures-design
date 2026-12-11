@@ -3193,17 +3193,32 @@ const proposal = {
   completedOn: null
 };
 const sourceTitle = "Proposition de projets individuels en génie mécanique";
+
+function illustratedProject(slug, stage, title) {
+  const id = slug + "-schema";
+  const folder = "https://akrem23dzd.github.io/mechanical-systems-and-structures-design/cssm/pieces-projets/";
+  return {
+    slug,
+    coverDocumentId: id,
+    files: [{
+      id,
+      title: title + " (PDF)",
+      visibility: "public",
+      publicUrl: folder + slug + "/" + stage + "/documents/" + slug + ".pdf",
+    }],
+  };
+}
+
 const projectExamples = exports.projectExamples = [{
   ...example,
   courses: [course(7, "CSSM.7.3")],
-  files: [],
   id: "0e339020-9f2f-47fd-8440-d6ceb16bcfad",
-  slug: "reducteur-a-engrenages",
+  ...illustratedProject("reducteur-a-engrenages", "cao", "Transmission par engrenages"),
   cad: "Positionner les roues dentées et leurs arbres dans le carter, puis vérifier l’entraxe, le montage des paliers et les interférences.",
   analytical: "Relier les vitesses de rotation aux nombres de dents. Avec le couple et la vitesse d’entrée, établir un premier dimensionnement des arbres et de la denture.",
   simulation: "Si une simulation cinématique est menée, imposer la vitesse d’entrée et relever celle de l’arbre de sortie pour la comparer au rapport théorique.",
   title: "Réducteur à engrenages",
-  summary: "Étudier la transmission d’un mouvement entre deux arbres parallèles et les contraintes d’assemblage d’un train d’engrenages.",
+  summary: "Relier la réduction de vitesse au nombre de dents des deux roues.",
   field: "Conception CAO",
   categories: ["cao", "dynamique"],
   tags: ["Engrenages", "Transmission"],
@@ -3211,7 +3226,7 @@ const projectExamples = exports.projectExamples = [{
   conceptView: {
     src: "/images/projets/reducteur-atelier.webp",
     alt: "Deux roues dentées de diamètres différents sur des arbres parallèles, dans un bâti bleu.",
-    caption: "Rendu de principe du réducteur et des appuis qui maintiennent ses deux arbres."
+    caption: "À gauche, le petit pignon entraîne la grande roue. Celle-ci tourne plus lentement et en sens inverse sur le second arbre."
   },
   cover: "/images/projets/reducteur.webp",
   coverAlt: "Illustration en perspective de deux roues dentées montées sur des arbres parallèles.",
@@ -3228,14 +3243,13 @@ const projectExamples = exports.projectExamples = [{
 }, {
   ...example,
   courses: [course(8, "CSSM.8.1"), course(6, "CSSM.6.4")],
-  files: [],
   id: "6d557687-d3c7-47e2-97c1-88a91d952b80",
-  slug: "support-mecanique",
+  ...illustratedProject("support-mecanique", "cao", "Liaisons de la chape"),
   cad: "Définir l’axe commun des alésages, l’épaisseur des oreilles et les raccordements à la semelle. La vue de principe repère ces éléments.",
   analytical: "Isoler la chape, écrire l’équilibre des forces et estimer une contrainte nominale sur une section identifiée. Préciser comment l’effort se répartit entre les oreilles.",
   simulation: "Décrire la transmission de l’effort par l’axe et les appuis de la semelle. Indiquer les propriétés du matériau, le type d’éléments et le raffinement retenu près des alésages.",
   title: "Support mécanique",
-  summary: "Construire un modèle par éléments finis pour examiner la répartition des efforts autour de l’alésage d’une chape.",
+  summary: "Étudier par éléments finis le trajet de l’effort entre l’axe et la semelle.",
   field: "Calcul des structures",
   categories: ["structures", "simulation", "cao"],
   tags: ["Éléments finis", "Statique"],
@@ -3243,7 +3257,7 @@ const projectExamples = exports.projectExamples = [{
   conceptView: {
     src: "/images/projets/support-atelier.webp",
     alt: "Chape métallique à deux oreilles percées sur une semelle à trous de fixation.",
-    caption: "Rendu de principe de la chape. Les deux alésages reçoivent un même axe."
+    caption: "Un même axe traverse les deux oreilles de la chape. Elles transmettent l’effort à la semelle, fixée par les trous d’angle."
   },
   cover: "/images/projets/support.webp",
   coverAlt: "Chape à deux oreilles percées, avec maillage triangulaire et couleurs illustratives.",
@@ -3260,14 +3274,13 @@ const projectExamples = exports.projectExamples = [{
 }, {
   ...example,
   courses: [course(8, "CSSM.8.5")],
-  files: [],
   id: "9e72bd61-c0ac-4e78-a181-551c19c277ff",
-  slug: "echangeur-thermique",
+  ...illustratedProject("echangeur-thermique", "cao", "Coupe de l’échangeur"),
   cad: "Repérer la calandre, le faisceau et les chicanes. Suivre séparément les trajets des deux fluides et identifier les dimensions qui déterminent la surface d’échange.",
   analytical: "Écrire le bilan enthalpique de chaque courant et comparer les puissances cédée et reçue. Estimer la surface à partir d’un écart de température adapté à la configuration.",
   simulation: "Le périmètre présenté repose sur le bilan thermique. Une extension numérique demanderait de définir les propriétés des fluides, les conditions d’entrée et les échanges aux parois.",
   title: "Échangeur thermique",
-  summary: "Organiser le bilan énergétique d’un échangeur à faisceau tubulaire et les données nécessaires à son dimensionnement.",
+  summary: "Identifier les deux circuits d’un échangeur à tubes pour établir leur bilan thermique.",
   field: "Thermique",
   categories: ["thermique", "simulation"],
   tags: ["Transfert thermique", "Faisceau tubulaire"],
@@ -3275,7 +3288,7 @@ const projectExamples = exports.projectExamples = [{
   conceptView: {
     src: "/images/projets/echangeur-atelier.webp",
     alt: "Échangeur à calandre bleue en coupe, avec un faisceau de tubes et des chicanes visibles.",
-    caption: "Rendu en coupe de la calandre pour situer les tubes et les chicanes."
+    caption: "La coupe de la calandre bleue révèle le faisceau. Un fluide circule dans les tubes dorés, l’autre autour des tubes, guidé par les chicanes."
   },
   cover: "/images/projets/echangeur.webp",
   coverAlt: "Vue en coupe illustrative d’une enveloppe cylindrique contenant un faisceau de tubes parallèles.",
@@ -3323,19 +3336,18 @@ const projectExamples = exports.projectExamples = [{
   plannedDeliverables: ["Modèles CAO des pièces, assemblage et vue éclatée.", "Dessins de définition cotés et tolérancés.", "Présentation du fonctionnement et des vérifications de montage."]
 }, {
   ...proposal,
-  files: [],
   courses: [course(9, "CSSM.9.5"), course(8, "CSSM.8.3")],
   id: "41035340-43c7-4ad8-bc49-92355cbda448",
-  slug: "pince-robotique-parallele",
-  title: "Conception d’une pince robotique parallèle à deux doigts",
-  summary: "Dimensionner la course et l’effort des doigts pour saisir une gamme de pièces, puis simuler leur fermeture.",
+  ...illustratedProject("pince-robotique-parallele", "cao", "Fermeture des doigts"),
+  title: "Pince robotique parallèle",
+  summary: "Déterminer la course et l’effort nécessaires pour saisir des pièces de différentes largeurs.",
   field: "Robotique",
   categories: ["robotique", "cao", "dynamique"],
   tags: ["Préhension", "Pince", "Actionnement"],
   skills: ["Chaîne cinématique", "Équilibre des contacts"],
   cover: "/images/projets/pince-robotique.webp",
   coverAlt: "Vue de face d’un objet entre deux doigts parallèles guidés en translation, avec deux flèches de fermeture opposées.",
-  caption: "Schéma de préhension symétrique. Les deux doigts se rapprochent de la pièce suivant la même droite.",
+  caption: "Les deux doigts coulissent sur le même guide. Les flèches jaunes indiquent le sens de fermeture des patins autour de la pièce centrale.",
   sourceReference: sourceTitle + ", sujet 06, § 3.6, p. 8.",
   problem: "Quelle course et quel effort par doigt permettent de maintenir des objets de tailles et de masses différentes ?",
   objectives: ["Définir la plage d’ouverture.", "Relier l’actionnement au mouvement des doigts.", "Vérifier les pièces et les axes les plus sollicités."],
@@ -3353,19 +3365,18 @@ const projectExamples = exports.projectExamples = [{
   plannedDeliverables: ["Assemblage CAO et animation ou vidéo du cycle.", "Note de cinématique, calcul de serrage et étude structurale des pièces critiques.", "Prototype imprimé en 3D si une fabrication est réalisée."]
 }, {
   ...proposal,
-  files: [],
   courses: [course(6, "CSSM.6.4"), course(8, "CSSM.8.1")],
   id: "a664d495-b520-47cb-9557-6ddf0452b343",
-  slug: "flambement-structure-metallique",
-  title: "Flambement d’une structure métallique",
-  summary: "Comparer la charge critique d’Euler et les premiers modes numériques d’un poteau élancé soumis à une compression axiale.",
+  ...illustratedProject("flambement-structure-metallique", "calcul-analytique", "Modes de flambement"),
+  title: "Flambement d’un poteau métallique",
+  summary: "Comparer la charge critique d’Euler à celle d’un modèle par éléments finis.",
   field: "Stabilité des structures",
   categories: ["structures", "simulation"],
   tags: ["Flambement", "Euler", "Compression"],
   skills: ["Analyse modale de flambement", "Conditions d’appui"],
   cover: "/images/projets/flambement.webp",
   coverAlt: "Trois formes sinusoïdales présentant une, deux et trois demi-ondes entre les extrémités articulées d’un poteau.",
-  caption: "Trois modes théoriques d’un poteau biarticulé. Les amplitudes sont arbitraires afin de rendre les formes visibles.",
+  caption: "De gauche à droite, le poteau articulé aux deux extrémités forme une, deux puis trois demi-ondes. Les amplitudes sont exagérées pour distinguer les modes.",
   sourceReference: sourceTitle + ", sujet 08, § 3.8, p. 10.",
   problem: "Comment la géométrie et les liaisons d’extrémité modifient-elles la charge critique et la forme du premier mode ?",
   objectives: ["Établir un cas de référence biarticulé.", "Extraire les premiers modes de flambement.", "Étudier l’influence d’un changement d’appui."],
@@ -3383,19 +3394,18 @@ const projectExamples = exports.projectExamples = [{
   plannedDeliverables: ["Modèle géométrique et note de calcul d’Euler.", "Modèle numérique et figures des modes.", "Tableau comparatif et conclusions sur la sensibilité aux appuis."]
 }, {
   ...proposal,
-  files: [],
   courses: [course(9, "CSSM.9.1"), course(8, "CSSM.8.1")],
   id: "34e87cd2-f71f-4498-b93d-84aa7afd95f9",
-  slug: "plaque-composite-stratifiee",
-  title: "Analyse mécanique d’une plaque composite stratifiée",
-  summary: "Étudier comment l’orientation des fibres et l’ordre des plis modifient la rigidité d’une plaque en traction et en flexion.",
+  ...illustratedProject("plaque-composite-stratifiee", "cao", "Orientation des fibres"),
+  title: "Plaque composite stratifiée",
+  summary: "Étudier l’effet de l’orientation et de l’ordre des plis sur la rigidité de la plaque.",
   field: "Matériaux composites",
   categories: ["materiaux", "structures", "simulation"],
   tags: ["Stratifié", "Anisotropie", "Plis"],
   skills: ["Séquence d’empilement", "Rigidité en flexion"],
   cover: "/images/projets/plaque-composite.webp",
   coverAlt: "Quatre plis d’un stratifié représentés séparément, avec leurs fibres orientées à 0°, +45°, −45° et 90°.",
-  caption: "Exemple d’orientations, mesurées par rapport à l’axe x de la plaque. L’espacement entre plis sert à lire leurs directions.",
+  caption: "Les traits indiquent la direction des fibres dans chaque pli. De haut en bas, les angles par rapport à l’axe x sont de 0°, +45°, −45° et 90°.",
   sourceReference: sourceTitle + ", sujet 11, § 3.11, p. 12.",
   problem: "À matériau et épaisseur totale identiques, comment distinguer l’effet des orientations de celui de la position des plis dans l’épaisseur ?",
   objectives: ["Définir les propriétés d’un pli dans ses axes matériels.", "Comparer plusieurs empilements.", "Interpréter les déformations globales et les contraintes par pli."],
@@ -3413,19 +3423,18 @@ const projectExamples = exports.projectExamples = [{
   plannedDeliverables: ["Modèle de plaque et tableau des empilements.", "Résultats par pli et comparaison des rigidités.", "Rapport d’interprétation des effets de l’orientation et de l’ordre des couches."]
 }, {
   ...proposal,
-  files: [],
   courses: [course(7, "CSSM.7.4"), course(8, "CSSM.8.3")],
   id: "5b7d20bc-5ec6-45e2-9088-dab998ce1828",
-  slug: "bielle-manivelle",
-  title: "Cinématique et dynamique d’un système bielle-manivelle",
-  summary: "Suivre le piston pendant un tour de manivelle et comparer son mouvement calculé à celui d’un assemblage simulé.",
+  ...illustratedProject("bielle-manivelle", "cao", "Mouvement du piston"),
+  title: "Système bielle-manivelle",
+  summary: "Comparer le déplacement calculé du piston à la simulation sur un tour de manivelle.",
   field: "Cinématique",
   categories: ["dynamique", "cao", "programmation"],
   tags: ["Piston", "Moteur", "Bielle-manivelle"],
   skills: ["Fermeture géométrique", "Analyse du mouvement"],
   cover: "/images/projets/bielle-manivelle.webp",
   coverAlt: "Schéma d’une manivelle en bleu reliée par une bielle jaune à un piston guidé en translation.",
-  caption: "Schéma cinématique de principe. Les points O, A et B repèrent le bâti, le maneton et l’axe du piston.",
+  caption: "La manivelle bleue tourne autour de O. La bielle jaune relie le maneton A au point B du piston, qui coulisse horizontalement.",
   sourceReference: sourceTitle + ", sujet 05, § 3.5, p. 7–8.",
   problem: "Comment la géométrie du mécanisme et la vitesse de rotation déterminent-elles le déplacement, la vitesse et l’accélération du piston ?",
   objectives: ["Établir la loi de position en fonction de l’angle de manivelle.", "Calculer la vitesse et l’accélération sur un cycle.", "Relier l’accélération à l’effort d’inertie pour une masse alternative donnée."],
@@ -3443,19 +3452,18 @@ const projectExamples = exports.projectExamples = [{
   plannedDeliverables: ["Assemblage CAO et animation d’un tour.", "Équations, script Python et courbes de position, vitesse et accélération.", "Rapport de comparaison cinématique et dynamique."]
 }, {
   ...proposal,
-  files: [],
   courses: [course(7, "CSSM.7.7"), course(8, "CSSM.8.1")],
   id: "41d92675-7a82-4948-a997-776b980e773b",
-  slug: "solveur-mef-python",
+  ...illustratedProject("solveur-mef-python", "simulation", "Treillis de référence"),
   title: "Solveur par éléments finis en Python",
-  summary: "Programmer l’assemblage de la matrice de rigidité, puis vérifier les déplacements et les réactions sur une barre et un treillis plan.",
+  summary: "Calculer les déplacements d’un treillis et vérifier les réactions aux appuis.",
   field: "Calcul scientifique",
   categories: ["programmation", "structures", "simulation"],
   tags: ["Éléments finis", "Treillis", "Python", "MEF"],
   skills: ["Assemblage matriciel", "Validation numérique"],
   cover: "/images/projets/solveur-mef.webp",
   coverAlt: "Treillis plan triangulé à cinq nœuds, articulé à gauche et posé sur un appui mobile à droite, avec une charge verticale.",
-  caption: "Cas d’essai proposé pour le solveur. Les numéros identifient les nœuds, les segments représentent les éléments de barre.",
+  caption: "La flèche jaune représente la charge appliquée au nœud 5. Les barres la transmettent aux appuis situés aux nœuds 1 et 3.",
   sourceReference: sourceTitle + ", sujet 07, § 3.7, p. 8–9.",
   problem: "Comment passer des raideurs élémentaires à des déplacements nodaux et à des réactions d’appui vérifiables ?",
   objectives: ["Traiter un ressort puis une barre en traction.", "Assembler un treillis bidimensionnel.", "Retrouver les réactions d’appui et les efforts axiaux."],
@@ -3473,19 +3481,18 @@ const projectExamples = exports.projectExamples = [{
   plannedDeliverables: ["Code Python documenté et bibliothèque de calcul.", "Jeux d’essais, tracés des déformées et tableaux de comparaison.", "Rapport de formulation et de validation analytique et numérique."]
 }, {
   ...proposal,
-  files: [],
   courses: [course(8, "CSSM.8.4"), course(8, "CSSM.8.10")],
   id: "eb271f98-e37f-4c5c-b70b-f1ef7acfafba",
-  slug: "analyse-vibratoire-machine-tournante",
-  title: "Analyse vibratoire d’une machine tournante",
-  summary: "Passer d’un signal temporel à son spectre pour comparer des états de fonctionnement et étudier les limites d’un diagnostic vibratoire.",
+  ...illustratedProject("analyse-vibratoire-machine-tournante", "simulation", "Signal et spectre d’amplitude"),
+  title: "Vibrations d’une machine tournante",
+  summary: "Repérer les fréquences dominantes d’un signal vibratoire à l’aide de la FFT.",
   field: "Vibrations et maintenance",
   categories: ["dynamique", "programmation"],
   tags: ["FFT", "Machine tournante", "Maintenance", "Spectre"],
   skills: ["Traitement du signal", "Analyse fréquentielle"],
   cover: "/images/projets/analyse-vibratoire.webp",
   coverAlt: "Signal synthétique et spectre correspondant montrant deux composantes à 25 et 50 hertz.",
-  caption: "Exemple synthétique à 25 et 50 Hz, en amplitude normalisée. Ces courbes illustrent la lecture d’un spectre.",
+  caption: "En haut, le signal synthétique se répète toutes les 40 ms. En bas, son spectre montre deux pics à 25 et 50 Hz, le premier étant le plus élevé.",
   sourceReference: sourceTitle + ", sujet 12, § 3.12, p. 12–13.",
   problem: "Quelles composantes fréquentielles changent entre deux régimes de fonctionnement, et quelles informations complémentaires permettent de les interpréter ?",
   objectives: ["Générer des signaux de référence et des scénarios de balourd ou de désalignement.", "Extraire les composantes par FFT.", "Préparer une comparaison avec des mesures d’accéléromètre si elles deviennent disponibles."],
