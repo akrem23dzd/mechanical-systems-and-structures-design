@@ -6,7 +6,7 @@ module.exports={"grid":"parcours_grid","sidebar":"parcours_sidebar","panel":"par
 module.exports={"page":"editorial_page","inner":"editorial_inner","body":"editorial_body","intro":"editorial_intro","crumbs":"editorial_crumbs","links":"editorial_links","actions":"editorial_actions","textLink":"editorial_textLink","lead":"editorial_lead","grid":"editorial_grid","panel":"editorial_panel","aside":"editorial_aside","empty":"editorial_empty","contact":"editorial_contact","skill":"editorial_skill","bodyText":"editorial_bodyText","button":"editorial_button","secondary":"editorial_secondary","facts":"editorial_facts","eyebrow":"editorial_eyebrow","identity":"editorial_identity","emptyIcon":"editorial_emptyIcon","skillIcon":"editorial_skillIcon","skillGrid":"editorial_skillGrid","related":"editorial_related","relatedList":"editorial_relatedList","note":"editorial_note","field":"editorial_field","fieldError":"editorial_fieldError","draft":"editorial_draft","dash":"editorial_dash","dashNav":"editorial_dashNav","metricGrid":"editorial_metricGrid","metric":"editorial_metric","list":"editorial_list"}
 },
 "components/projects/projects.module.css":function(module,exports,require){
-module.exports={"page":"projects_page","card":"projects_card","intro":"projects_intro","eyebrow":"projects_eyebrow","field":"projects_field","demo":"projects_demo","searchBar":"projects_searchBar","searchInput":"projects_searchInput","primary":"projects_primary","count":"projects_count","textLink":"projects_textLink","breadcrumb":"projects_breadcrumb","record":"projects_record","grid":"projects_grid","cardLink":"projects_cardLink","cardFigure":"projects_cardFigure","cardMeta":"projects_cardMeta","cardBody":"projects_cardBody","empty":"projects_empty","sheet":"projects_sheet","plate":"projects_plate","methodFigure":"projects_methodFigure","dossier":"projects_dossier","stageNumber":"projects_stageNumber","methodLink":"projects_methodLink","sourceNote":"projects_sourceNote","workPlan":"projects_workPlan","attachmentJump":"projects_attachmentJump","attachmentPanel":"projects_attachmentPanel","stageSelect":"projects_stageSelect","uploadActions":"projects_uploadActions","fileStatus":"projects_fileStatus","uploadDoc":"projects_uploadDoc","uploadPhoto":"projects_uploadPhoto","uploadNote":"projects_uploadNote","stageFiles":"projects_stageFiles","fileThumb":"projects_fileThumb"}
+module.exports={"page":"projects_page","card":"projects_card","intro":"projects_intro","eyebrow":"projects_eyebrow","field":"projects_field","demo":"projects_demo","searchBar":"projects_searchBar","searchInput":"projects_searchInput","primary":"projects_primary","count":"projects_count","textLink":"projects_textLink","breadcrumb":"projects_breadcrumb","record":"projects_record","grid":"projects_grid","cardLink":"projects_cardLink","cardFigure":"projects_cardFigure","cardMeta":"projects_cardMeta","cardBody":"projects_cardBody","empty":"projects_empty","sheet":"projects_sheet","plate":"projects_plate","methodFigure":"projects_methodFigure","dossier":"projects_dossier","stageNumber":"projects_stageNumber","methodLink":"projects_methodLink","sourceNote":"projects_sourceNote","workPlan":"projects_workPlan","attachmentJump":"projects_attachmentJump","attachmentPanel":"projects_attachmentPanel","stageSelect":"projects_stageSelect","uploadActions":"projects_uploadActions","fileStatus":"projects_fileStatus","uploadDoc":"projects_uploadDoc","uploadPhoto":"projects_uploadPhoto","uploadNote":"projects_uploadNote","stageFiles":"projects_stageFiles","fileThumb":"projects_fileThumb","ownerAccess":"projects_ownerAccess","ownerButton":"projects_ownerButton"}
 },
 "app/a-propos/page.tsx":function(module,exports,require){
 "use strict";
@@ -470,7 +470,7 @@ function DocumentsPage() {
       title: "Pi\xE8ces jointes des projets",
       href: "/projets",
       action: "Choisir un projet",
-      children: "Les dessins, rapports et notes de calcul se trouvent dans l\u2019\xE9tape correspondante de chaque dossier. Ouvrez une fiche pour les consulter ou ajouter un fichier."
+      children: "Les dessins, rapports et notes de calcul se trouvent dans l\u2019\xE9tape correspondante de chaque dossier."
     })
   });
 }
@@ -557,7 +557,7 @@ function ModelsPage() {
       title: "Fichiers de conception",
       href: "/projets",
       action: "Choisir un projet",
-      children: "Retrouvez les mod\xE8les STEP et les fichiers CAO publi\xE9s dans les dossiers. Pour partager un mod\xE8le, ouvrez le projet et choisissez l\u2019\xE9tape de conception."
+      children: "Retrouvez les mod\xE8les STEP et les fichiers CAO publi\xE9s dans l\u2019\xE9tape de conception de chaque dossier."
     })
   });
 }
@@ -921,8 +921,8 @@ async function ProjectPage({
         children: "Consulter la m\xE9thodologie commune"
       }), /*#__PURE__*/(0, _jsxRuntime.jsx)("a", {
         className: styles.attachmentJump,
-        href: "#ajouter-des-fichiers",
-        children: "Ajouter des fichiers"
+        href: "#pieces-jointes",
+        children: "Consulter les pièces jointes"
       })]
   });
   const sections = {
@@ -1579,7 +1579,7 @@ const sections = [{
   label: "Fichiers",
   icon: _lucideReact.Files,
   title: "Fichiers techniques",
-  text: "Ouvrez le projet, choisissez une étape et déposez vos documents ou images.",
+  text: "Consultez les documents et les images publiés à chaque étape du projet.",
   href: "/projets",
   action: "Ouvrir un dossier"
 }, {
@@ -1972,6 +1972,156 @@ function ProjectCard({
 }
 
 },
+"components/projects/owner-access.tsx":function(module,exports,require){
+"use strict";
+"use client";
+
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports.useOwnerAccess = useOwnerAccess;
+var _react = require("react");
+var _jsxRuntime = require("react/jsx-runtime");
+const styles = require("./projects.module.css");
+const key = "cssm.owner.browser.v1";
+const ownerId = 216971051;
+const repositoryId = 1218389654;
+const workflowId = 443219847;
+const repository = "akrem23dzd/mechanical-systems-and-structures-design";
+const workflow = "https://github.com/" + repository + "/actions/workflows/check-owner-access.yml";
+const api = "https://api.github.com/repos/" + repository + "/actions/workflows/" + workflowId + "/runs";
+const month = 30 * 24 * 60 * 60 * 1000;
+const hex = data => Array.from(data, byte => byte.toString(16).padStart(2, "0")).join("");
+async function isApproved(code, signal) {
+  const since = new Date(Date.now() - month).toISOString().slice(0, 10);
+  const filters = new URLSearchParams({
+    event: "workflow_dispatch",
+    branch: "main",
+    actor: "akrem23dzd",
+    status: "success",
+    created: ">=" + since,
+    per_page: "100"
+  });
+  const response = await fetch(api + "?" + filters, {
+    signal,
+    credentials: "omit",
+    cache: "no-store",
+    redirect: "error"
+  });
+  if (!response.ok) throw new Error("GitHub indisponible");
+  const data = await response.json();
+  return data.workflow_runs.some(run => {
+    var _run$actor, _run$repository, _run$created_at;
+    return ((_run$actor = run.actor) === null || _run$actor === void 0 ? void 0 : _run$actor.id) === ownerId && ((_run$repository = run.repository) === null || _run$repository === void 0 ? void 0 : _run$repository.id) === repositoryId && run.workflow_id === workflowId && run.event === "workflow_dispatch" && run.head_branch === "main" && run.conclusion === "success" && run.display_title === "CSSM device " + code && Date.parse((_run$created_at = run.created_at) !== null && _run$created_at !== void 0 ? _run$created_at : "") >= Date.now() - month;
+  });
+}
+function useOwnerAccess() {
+  const [approved, setApproved] = (0, _react.useState)(false);
+  const [setup, setSetup] = (0, _react.useState)(false);
+  const [seed, setSeed] = (0, _react.useState)("");
+  const [code, setCode] = (0, _react.useState)("");
+  const [message, setMessage] = (0, _react.useState)("");
+  const [attempt, setAttempt] = (0, _react.useState)(0);
+  (0, _react.useEffect)(() => {
+    const requested = new URLSearchParams(location.search).get("gestion") === "1";
+    setSetup(requested);
+    try {
+      var _sessionStorage$getIt;
+      let value = (_sessionStorage$getIt = sessionStorage.getItem(key)) !== null && _sessionStorage$getIt !== void 0 ? _sessionStorage$getIt : "";
+      if (!/^[a-f0-9]{64}$/.test(value)) {
+        if (!requested) return;
+        value = hex(crypto.getRandomValues(new Uint8Array(32)));
+        sessionStorage.setItem(key, value);
+      }
+      setSeed(value);
+    } catch {
+      setMessage("Autorisez le stockage de session dans ce navigateur pour activer la gestion.");
+    }
+  }, []);
+  (0, _react.useEffect)(() => {
+    if (!seed) return;
+    const controller = new AbortController();
+    let latest = 0;
+    async function verify() {
+      const request = ++latest;
+      try {
+        const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("CSSM owner v1/" + seed));
+        const fingerprint = hex(new Uint8Array(digest));
+        if (controller.signal.aborted || request !== latest) return;
+        setCode(fingerprint);
+        const valid = await isApproved(fingerprint, controller.signal);
+        if (controller.signal.aborted || request !== latest) return;
+        setApproved(valid);
+        setMessage(valid ? "" : "En attente d’une autorisation du propriétaire sur GitHub.");
+      } catch {
+        if (controller.signal.aborted || request !== latest) return;
+        setApproved(false);
+        setMessage("Vérification GitHub indisponible. Réessayez dans un instant.");
+      }
+    }
+    void verify();
+    window.addEventListener("focus", verify);
+    window.addEventListener("pageshow", verify);
+    const timer = window.setInterval(verify, 10 * 60 * 1000);
+    return () => {
+      controller.abort();
+      window.removeEventListener("focus", verify);
+      window.removeEventListener("pageshow", verify);
+      window.clearInterval(timer);
+    };
+  }, [seed, attempt]);
+  function close() {
+    setSeed("");
+    setApproved(false);
+    setSetup(false);
+    setCode("");
+    setMessage("");
+    sessionStorage.removeItem(key);
+    const url = new URL(location.href);
+    url.searchParams.delete("gestion");
+    history.replaceState(history.state, "", url);
+  }
+  const controls = approved ? /*#__PURE__*/(0, _jsxRuntime.jsx)("button", {
+    type: "button",
+    className: styles.ownerButton,
+    onClick: close,
+    children: "Quitter le mode propri\xE9taire"
+  }) : setup && /*#__PURE__*/(0, _jsxRuntime.jsxs)("div", {
+    className: styles.ownerAccess,
+    children: [/*#__PURE__*/(0, _jsxRuntime.jsx)("h3", {
+      children: "Autoriser cet onglet"
+    }), /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
+      children: "Copiez le code de votre propre onglet. Sur GitHub, avec le compte akrem23dzd, choisissez \xAB Run workflow \xBB sur la branche main et collez ce code. Revenez ici apr\xE8s la fin de la v\xE9rification. Fermer cet onglet met fin \xE0 l\u2019acc\xE8s."
+    }), code && /*#__PURE__*/(0, _jsxRuntime.jsxs)(_jsxRuntime.Fragment, {
+      children: [/*#__PURE__*/(0, _jsxRuntime.jsxs)("label", {
+        children: ["Code de cet onglet", /*#__PURE__*/(0, _jsxRuntime.jsx)("input", {
+          readOnly: true,
+          value: code,
+          onFocus: event => event.currentTarget.select()
+        })]
+      }), /*#__PURE__*/(0, _jsxRuntime.jsx)("a", {
+        href: workflow,
+        target: "_blank",
+        rel: "noopener noreferrer",
+        children: "Ouvrir l\u2019autorisation sur GitHub"
+      })]
+    }), /*#__PURE__*/(0, _jsxRuntime.jsx)("button", {
+      type: "button",
+      className: styles.ownerButton,
+      onClick: () => setAttempt(n => n + 1),
+      children: "V\xE9rifier l\u2019autorisation"
+    }), /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
+      "aria-live": "polite",
+      children: message
+    })]
+  });
+  return {
+    approved,
+    controls
+  };
+}
+
+},
 "components/projects/project-dossier.tsx":function(module,exports,require){
 "use strict";
 "use client";
@@ -1984,6 +2134,7 @@ var _react = require("react");
 var _image = _interopRequireDefault(require("next/image"));
 var _lucideReact = require("lucide-react");
 var _methodology = require("@/lib/projects/methodology");
+var _ownerAccess = require("./owner-access");
 var _jsxRuntime = require("react/jsx-runtime");
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
 const styles = require("./projects.module.css");
@@ -2034,6 +2185,7 @@ function ProjectDossier({
   sections
 }) {
   var _dossierStages$find;
+  const owner = (0, _ownerAccess.useOwnerAccess)();
   const [stage, setStage] = (0, _react.useState)("cahier-des-charges");
   const [paths, setPaths] = (0, _react.useState)([]);
   const [status, setStatus] = (0, _react.useState)("loading");
@@ -2067,30 +2219,33 @@ function ProjectDossier({
   }
   return /*#__PURE__*/(0, _jsxRuntime.jsxs)(_jsxRuntime.Fragment, {
     children: [/*#__PURE__*/(0, _jsxRuntime.jsxs)("div", {
-      id: "ajouter-des-fichiers",
+      id: "pieces-jointes",
       className: styles.attachmentPanel,
       children: [/*#__PURE__*/(0, _jsxRuntime.jsxs)("div", {
         children: [/*#__PURE__*/(0, _jsxRuntime.jsx)("h2", {
+          id: "ajouter-des-fichiers",
           children: "Documents et images du projet"
         }), /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
-          children: "D\xE9posez un plan, un mod\xE8le CAO, un fichier de simulation ou une image depuis l\u2019\xE9tape concern\xE9e ou choisissez-la ici. Confirmez avec \xAB Commit changes \xBB sur GitHub pour publier la pi\xE8ce dans cette \xE9tape."
+          children: owner.approved ? "Déposez les fichiers depuis leur étape et confirmez la publication sur GitHub." : "Les fichiers publiés sont consultables dans l’étape correspondante du dossier."
         })]
-      }), /*#__PURE__*/(0, _jsxRuntime.jsxs)("label", {
-        className: styles.stageSelect,
-        children: ["\xC9tape du dossier", /*#__PURE__*/(0, _jsxRuntime.jsx)("select", {
-          value: stage,
-          onChange: event => setStage(event.target.value),
-          children: _methodology.dossierStages.map((s, index) => /*#__PURE__*/(0, _jsxRuntime.jsxs)("option", {
-            value: s.id,
-            children: [index + 1, ". ", s.title]
-          }, s.id))
+      }), owner.controls, owner.approved && /*#__PURE__*/(0, _jsxRuntime.jsxs)(_jsxRuntime.Fragment, {
+        children: [/*#__PURE__*/(0, _jsxRuntime.jsxs)("label", {
+          className: styles.stageSelect,
+          children: ["\xC9tape du dossier", /*#__PURE__*/(0, _jsxRuntime.jsx)("select", {
+            value: stage,
+            onChange: event => setStage(event.target.value),
+            children: _methodology.dossierStages.map((s, index) => /*#__PURE__*/(0, _jsxRuntime.jsxs)("option", {
+              value: s.id,
+              children: [index + 1, ". ", s.title]
+            }, s.id))
+          })]
+        }), /*#__PURE__*/(0, _jsxRuntime.jsx)(UploadActions, {
+          folder: sourceFolder,
+          stage: selectedStage
+        }), /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
+          className: styles.uploadNote,
+          children: "Publication avec le compte akrem23dzd \xB7 25 Mio par fichier dans le navigateur."
         })]
-      }), /*#__PURE__*/(0, _jsxRuntime.jsx)(UploadActions, {
-        folder: sourceFolder,
-        stage: selectedStage
-      }), /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
-        className: styles.uploadNote,
-        children: "D\xE9p\xF4t public \xB7 Compte GitHub avec acc\xE8s en \xE9criture \xB7 25 Mio par fichier dans le navigateur."
       }), /*#__PURE__*/(0, _jsxRuntime.jsxs)("div", {
         className: styles.fileStatus,
         children: [/*#__PURE__*/(0, _jsxRuntime.jsx)("span", {
@@ -2116,7 +2271,7 @@ function ProjectDossier({
               className: styles.stageNumber,
               children: [index + 1, "."]
             }), " ", s.title]
-          }), sections[s.id], /*#__PURE__*/(0, _jsxRuntime.jsx)(UploadActions, {
+          }), sections[s.id], owner.approved && /*#__PURE__*/(0, _jsxRuntime.jsx)(UploadActions, {
             folder: sourceFolder,
             stage: s
           }), files.length > 0 && /*#__PURE__*/(0, _jsxRuntime.jsxs)("div", {
