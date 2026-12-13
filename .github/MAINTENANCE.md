@@ -40,9 +40,10 @@ Depuis la racine du dépôt, avec Node.js et Git, vérifier les liens du catalog
 node _tests/test-catalog.cjs
 ```
 
-Les deux tests suivants utilisent aussi Playwright et Chromium ou Chrome. La variable `CHROME_PATH` permet de préciser le chemin du navigateur.
+Les tests suivants utilisent aussi Playwright et Chromium ou Chrome. La variable `CHROME_PATH` permet de préciser le chemin du navigateur.
 
 ```sh
+node _tests/test-navigation.cjs
 node _tests/test-upload-visibility.cjs
 node _tests/test-portfolio-privacy.cjs .
 ```

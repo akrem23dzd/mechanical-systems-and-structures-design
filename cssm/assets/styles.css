@@ -60,7 +60,11 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .contact-nav { background: var(--blue-deep); color: white; padding: .62rem 1rem; border-radius: 5px; font-weight: 650; font-size: .91rem; display: flex; align-items: center; gap: .5rem; }
 .contact-nav:hover { background: #194d99; }
 .mobile-toggle { display: none; }
-.mobile-menu { position: fixed; z-index: 31; inset: 0 0 auto auto; max-width: 100%; width: 22rem; background: var(--surface); padding: 1.25rem; border-radius: 0 0 0 8px; }
+.mobile-menu {
+  position: fixed; z-index: 31; inset: 0 0 auto auto; max-width: 100%; width: 22rem;
+  max-height: 100vh; max-height: 100dvh; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--surface); padding: 1.25rem; border-radius: 0 0 0 8px;
+}
 .menu-title { display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
 .mobile-menu nav { display: grid; margin-top: 1rem; }
 .mobile-menu nav a { padding: .85rem .2rem; border-top: 1px solid var(--line); }

@@ -2015,40 +2015,60 @@ async function isApproved(code, signal) {
     return ((_run$actor = run.actor) === null || _run$actor === void 0 ? void 0 : _run$actor.id) === ownerId && ((_run$repository = run.repository) === null || _run$repository === void 0 ? void 0 : _run$repository.id) === repositoryId && run.workflow_id === workflowId && run.event === "workflow_dispatch" && run.head_branch === "main" && run.conclusion === "success" && run.display_title === "CSSM device " + code && Date.parse((_run$created_at = run.created_at) !== null && _run$created_at !== void 0 ? _run$created_at : "") >= Date.now() - month;
   });
 }
+async function readTabCode(requested) {
+  var _sessionStorage$getIt;
+  let seed = (_sessionStorage$getIt = sessionStorage.getItem(key)) !== null && _sessionStorage$getIt !== void 0 ? _sessionStorage$getIt : "";
+  if (!/^[a-f0-9]{64}$/.test(seed)) {
+    if (!requested) return "";
+    seed = hex(crypto.getRandomValues(new Uint8Array(32)));
+    sessionStorage.setItem(key, seed);
+  }
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("CSSM owner v1/" + seed));
+  return hex(new Uint8Array(digest));
+}
 function useOwnerAccess() {
   const [approved, setApproved] = (0, _react.useState)(false);
-  const [setup, setSetup] = (0, _react.useState)(false);
-  const [seed, setSeed] = (0, _react.useState)("");
-  const [code, setCode] = (0, _react.useState)("");
+  const [session, setSession] = (0, _react.useState)(null);
+  const {
+    setup,
+    code
+  } = session !== null && session !== void 0 ? session : {
+    setup: false,
+    code: ""
+  };
   const [message, setMessage] = (0, _react.useState)("");
   const [attempt, setAttempt] = (0, _react.useState)(0);
   (0, _react.useEffect)(() => {
     const requested = new URLSearchParams(location.search).get("gestion") === "1";
-    setSetup(requested);
-    try {
-      var _sessionStorage$getIt;
-      let value = (_sessionStorage$getIt = sessionStorage.getItem(key)) !== null && _sessionStorage$getIt !== void 0 ? _sessionStorage$getIt : "";
-      if (!/^[a-f0-9]{64}$/.test(value)) {
-        if (!requested) return;
-        value = hex(crypto.getRandomValues(new Uint8Array(32)));
-        sessionStorage.setItem(key, value);
-      }
-      setSeed(value);
-    } catch {
+    let active = true;
+    // Retry the storage step too, in case permissions changed since the first attempt.
+    readTabCode(requested).then(fingerprint => {
+      if (!active || !fingerprint) return;
+      setSession({
+        setup: requested,
+        code: fingerprint
+      });
+      setMessage("Vérification en cours…");
+    }).catch(() => {
+      if (!active || !requested) return;
+      setSession({
+        setup: true,
+        code: ""
+      });
       setMessage("Autorisez le stockage de session dans ce navigateur pour activer la gestion.");
-    }
-  }, []);
+    });
+    return () => {
+      active = false;
+    };
+  }, [attempt]);
   (0, _react.useEffect)(() => {
-    if (!seed) return;
+    const fingerprint = session === null || session === void 0 ? void 0 : session.code;
+    if (!fingerprint) return;
     const controller = new AbortController();
     let latest = 0;
-    async function verify() {
+    const verify = async () => {
       const request = ++latest;
       try {
-        const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("CSSM owner v1/" + seed));
-        const fingerprint = hex(new Uint8Array(digest));
-        if (controller.signal.aborted || request !== latest) return;
-        setCode(fingerprint);
         const valid = await isApproved(fingerprint, controller.signal);
         if (controller.signal.aborted || request !== latest) return;
         setApproved(valid);
@@ -2058,7 +2078,7 @@ function useOwnerAccess() {
         setApproved(false);
         setMessage("Vérification GitHub indisponible. Réessayez dans un instant.");
       }
-    }
+    };
     void verify();
     window.addEventListener("focus", verify);
     window.addEventListener("pageshow", verify);
@@ -2069,14 +2089,14 @@ function useOwnerAccess() {
       window.removeEventListener("pageshow", verify);
       window.clearInterval(timer);
     };
-  }, [seed, attempt]);
+  }, [session]);
   function close() {
-    setSeed("");
+    setSession(null);
     setApproved(false);
-    setSetup(false);
-    setCode("");
     setMessage("");
-    sessionStorage.removeItem(key);
+    try {
+      sessionStorage.removeItem(key);
+    } catch {/* Storage may now be blocked. */}
     const url = new URL(location.href);
     url.searchParams.delete("gestion");
     history.replaceState(history.state, "", url);
@@ -3307,6 +3327,7 @@ exports.selectPublicProjects = selectPublicProjects;
 var _fixtures = require("./fixtures");
 var _domains = require("./domains");
 var _permissions = require("./permissions");
+var _siteUrl = require("../site-url");
 function selectPublicProjects(records) {
   return records.filter(_permissions.isPublicProject).map(project => {
     // Construct the public response explicitly, including nested records.
@@ -3362,7 +3383,7 @@ function selectPublicProjects(records) {
         title,
         publicUrl
       }) => {
-        const url = publicUrl && URL.canParse(publicUrl) ? new URL(publicUrl) : null;
+        const url = (0, _siteUrl.tryParseUrl)(publicUrl);
         return (url === null || url === void 0 ? void 0 : url.protocol) === "https:" && !url.username && !url.password ? {
           id,
           title,
@@ -3381,10 +3402,11 @@ function listPublicProjects() {
 function getPublicProject(slug) {
   return listPublicProjects().find(project => project.slug === slug);
 }
-const normalize = value => value.trim().toLocaleLowerCase("fr").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const normalize = value => value.toLocaleLowerCase("fr").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[\s'’‐‑–—-]+/g, " ").trim();
 function filterProjects(projects, query, domain) {
   const search = normalize(query);
-  return projects.filter(project => (!domain || project.categories.some(category => category === domain)) && normalize([project.title, project.summary, ...project.tags, ...project.skills, ...project.categories.map(category => _domains.domains[category])].join(" ")).includes(search));
+  if (query.trim() && !search) return [];
+  return projects.filter(project => (!domain || project.categories.some(category => category === domain)) && normalize([project.title, project.field, project.summary, ...project.tags, ...project.skills, ...project.categories.map(category => _domains.domains[category])].join(" ")).includes(search));
 }
 
 },
@@ -3846,7 +3868,7 @@ function readProjectSearch(params) {
     domaine = ""
   } = params;
   const validQuery = typeof q === "string" && q.length <= maxQueryLength;
-  const validDomain = typeof domaine === "string" && (domaine === "" || Object.hasOwn(_domains.domains, domaine));
+  const validDomain = typeof domaine === "string" && (domaine === "" || Object.prototype.hasOwnProperty.call(_domains.domains, domaine));
   return {
     valid: validQuery && validDomain,
     query: validQuery ? q : "",
@@ -3888,9 +3910,19 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.parseSiteOrigin = parseSiteOrigin;
 exports.publicOrigin = publicOrigin;
+exports.tryParseUrl = tryParseUrl;
+// URL.canParse is unavailable in some browsers that can still construct a URL.
+function tryParseUrl(value) {
+  if (!value) return null;
+  try {
+    return new URL(value);
+  } catch {
+    return null;
+  }
+}
 function parseSiteOrigin(value, production) {
   if (!value) return;
-  const url = URL.canParse(value) ? new URL(value) : null;
+  const url = tryParseUrl(value);
   // Keep the configured value out of error messages and build logs.
   if (!url || url.username || url.password || url.pathname !== "/" || url.search || url.hash) {
     throw new Error("SITE_URL doit contenir uniquement une origine HTTP(S).");
@@ -20075,9 +20107,9 @@ const Dialog={
 const externals={"react":React,"react/jsx-runtime":{jsx,jsxs:jsx,Fragment:React.Fragment},"next/link":Link,"next/image":Image,"next/navigation":{usePathname:()=>currentPath,notFound:()=>{throw Error("PAGE_NOT_FOUND")}},"lucide-react":icons,"@radix-ui/react-dialog":Dialog};
 function normalize(id){const out=[];for(const part of id.split("/")){if(part==="..")out.pop();else if(part&&part!==".")out.push(part)}return out.join("/")}
 function requireModule(name,importer=""){
-  if(Object.hasOwn(externals,name))return externals[name];
+  if(Object.prototype.hasOwnProperty.call(externals,name))return externals[name];
   const key=name==="zod"?"zod/classic/index.js":name.startsWith("@/")?name.slice(2):name.startsWith(".")?normalize(importer.split("/").slice(0,-1).join("/")+"/"+name):name;
-  const resolved=[key,key+".ts",key+".tsx",key+".json",key+"/index.ts"].find(k=>Object.hasOwn(factories,k));
+  const resolved=[key,key+".ts",key+".tsx",key+".json",key+"/index.ts"].find(k=>Object.prototype.hasOwnProperty.call(factories,k));
   if(!resolved)throw Error("Module absent: "+key+" dans "+importer);
   if(cache.has(resolved))return cache.get(resolved).exports;
   const module={exports:{}};cache.set(resolved,module);
@@ -20087,7 +20119,7 @@ async function start(){
   
   const {Header}=requireModule("components/shell/header"),{Footer}=requireModule("components/shell/footer");
   const project=currentPath.match(/^\/projets\/([^/]+)$/),file="app"+(project?"/projets/[slug]":currentPath)+"/page.tsx";
-  let entry=Object.hasOwn(factories,file)?requireModule(file):requireModule("app/not-found");
+  let entry=Object.prototype.hasOwnProperty.call(factories,file)?requireModule(file):requireModule("app/not-found");
   const args={searchParams:Object.fromEntries(["q","domaine"].map(key=>{const values=query.getAll(key);return [key,values.length>1?values:values[0]]})),params:{slug:project?.[1]}};
   let page,title;
   try{
