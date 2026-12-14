@@ -52,8 +52,10 @@ assert.ok(projects.length > 0);
 assert.deepEqual(projects, folders('pieces-projets'));
 assert.deepEqual(projects, [...entries].sort(), 'Project missing from README');
 assert.deepEqual(projects, [...documents].sort(), 'Missing PDF link');
-const stages = ['cahier-des-charges','cao','calcul-analytique','simulation',
-  'verification-validation','optimisation','resultats','livrables'];
+const stages = ['presentation','methodologie','cahier-des-charges','etude-preliminaire',
+  'calcul-analytique','cao','simulation','verification-validation','optimisation',
+  'fabrication','resultats','livrables','annexes'];
+assert.ok(fs.existsSync(path.join(root,'cssm','methodologie','index.html')), 'Missing shared methodology');
 for (const slug of projects) {
   const project = 'projets/' + slug + '/';
   const html = read('cssm/' + project + 'index.html');
@@ -65,8 +67,9 @@ for (const slug of projects) {
   assert.ok(read(media + '/index.json').includes('site.static_files'), media);
   for (const stage of stages) {
     for (const group of ['images','documents']) {
-      assert.ok(fs.statSync(path.join(root,media,stage,group)).isDirectory());
+      const folder = path.join(root, media, stage, group);
+      assert.ok(fs.statSync(folder).isDirectory(), folder);
     }
   }
 }
-console.log(projects.length + ' project pages, PDF links, previews and attachment folders verified.');
+console.log(projects.length + ' project pages, PDF links, previews and ' + stages.length + ' pairs of attachment folders per project verified.');

@@ -490,7 +490,8 @@ var _jsxRuntime = require("react/jsx-runtime");
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
 const styles = require("@/components/projects/projects.module.css");
 const metadata = exports.metadata = {
-  title: "Méthodologie des projets"
+  title: "Méthodologie des projets",
+  description: "Les étapes d’une étude de conception mécanique, du cahier des charges aux livrables techniques."
 };
 function MethodologyPage() {
   return /*#__PURE__*/(0, _jsxRuntime.jsxs)("main", {
@@ -504,7 +505,7 @@ function MethodologyPage() {
       }), /*#__PURE__*/(0, _jsxRuntime.jsx)("h1", {
         children: "M\xE9thodologie des projets"
       }), /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
-        children: "Chaque dossier suit huit rubriques, du besoin initial aux fichiers techniques. Pour une \xE9tape hors du p\xE9rim\xE8tre de l\u2019\xE9tude, pr\xE9ciser le motif."
+        children: "Ces treize rubriques servent de guide, de la pr\xE9sentation du projet aux fichiers sources. Chaque fiche affiche les rubriques qui contiennent du texte, des documents ou des images."
       })]
     }), /*#__PURE__*/(0, _jsxRuntime.jsx)("div", {
       className: styles.dossier,
@@ -901,6 +902,7 @@ var _navigation = require("next/navigation");
 var _lucideReact = require("lucide-react");
 var _catalog = require("@/lib/projects/catalog");
 var _domains = require("@/lib/projects/domains");
+var _siteUrl = require("@/lib/site-url");
 var _jsxRuntime = require("react/jsx-runtime");
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
 const styles = require("@/components/projects/projects.module.css");
@@ -916,63 +918,126 @@ function generateStaticParams() {
 async function generateMetadata({
   params
 }) {
+  var _project$conceptView$, _project$conceptView;
   const project = (0, _catalog.getPublicProject)((await params).slug);
   if (!project) (0, _navigation.notFound)();
+  const origin = (0, _siteUrl.publicOrigin)();
+  const url = origin ? origin + "/projets/" + project.slug : "https://akrem23dzd.github.io/mechanical-systems-and-structures-design/cssm/projets/" + project.slug + "/";
+  const image = {
+    url: url.replace(/\/$/, "") + "/partage.jpg",
+    type: "image/jpeg",
+    width: 1200,
+    height: 630,
+    alt: (_project$conceptView$ = (_project$conceptView = project.conceptView) === null || _project$conceptView === void 0 ? void 0 : _project$conceptView.alt) !== null && _project$conceptView$ !== void 0 ? _project$conceptView$ : project.coverAlt
+  };
   return {
     title: project.title,
-    description: project.summary
+    description: project.summary,
+    alternates: {
+      canonical: url
+    },
+    openGraph: {
+      type: "website",
+      locale: "fr_FR",
+      siteName: "CSSM Engineering Portfolio",
+      url,
+      title: project.title,
+      description: project.summary,
+      images: [image]
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: project.title,
+      description: project.summary,
+      images: [{
+        url: image.url,
+        alt: image.alt
+      }]
+    }
   };
 }
 async function ProjectPage({
   params
 }) {
-  var _project$cad, _project$analytical, _project$simulation, _project$optimization, _project$plannedDeliv, _project$plannedDeliv2, _view$src, _view$alt, _view$caption;
+  var _project$plannedDeliv, _project$plannedDeliv2, _project$analytical, _project$cad, _project$cad2, _project$simulation, _project$difficulties, _project$difficulties2, _project$optimization, _view$src, _view$alt, _view$caption;
   const project = (0, _catalog.getPublicProject)((await params).slug);
   if (!project) (0, _navigation.notFound)();
   const view = project.conceptView;
   const proposed = project.progress === "proposé";
+  const finished = project.progress === "terminé";
   const drawing = project.files.find(file => file.id === project.coverDocumentId && file.publicUrl);
-  const dossierLinks = (0, _jsxRuntime.jsxs)(_jsxRuntime.Fragment, {
+  const annexes = project.files.filter(file => file.publicUrl && file.id !== project.coverDocumentId);
+  const objectives = project.objectives.filter(item => item.trim());
+  const method = project.method.filter(item => item.trim());
+  const planned = (_project$plannedDeliv = (_project$plannedDeliv2 = project.plannedDeliverables) === null || _project$plannedDeliv2 === void 0 ? void 0 : _project$plannedDeliv2.filter(item => item.trim())) !== null && _project$plannedDeliv !== void 0 ? _project$plannedDeliv : [];
+  const dossierLinks = /*#__PURE__*/(0, _jsxRuntime.jsxs)(_jsxRuntime.Fragment, {
     children: [/*#__PURE__*/(0, _jsxRuntime.jsx)(_link.default, {
-        className: styles.methodLink,
-        href: "/methodologie",
-        children: "Consulter la m\xE9thodologie commune"
-      }), /*#__PURE__*/(0, _jsxRuntime.jsx)("a", {
-        className: styles.attachmentJump,
-        href: "#pieces-jointes",
-        children: "Consulter les pièces jointes"
-      })]
+      className: styles.methodLink,
+      href: "/methodologie",
+      children: "Consulter la m\xE9thodologie commune"
+    }), /*#__PURE__*/(0, _jsxRuntime.jsx)("a", {
+      className: styles.attachmentJump,
+      href: "#pieces-jointes",
+      children: drawing ? "Consulter les pièces jointes" : "Parcourir le dossier"
+    })]
   });
+  // The current examples describe illustrations and planned work, not measured results.
+  const scope = !finished && project.results.trim();
   const sections = {
-    "cahier-des-charges": /*#__PURE__*/(0, _jsxRuntime.jsxs)(_jsxRuntime.Fragment, {
-      children: [/*#__PURE__*/(0, _jsxRuntime.jsx)("h3", {
-        children: "Probl\xE9matique"
-      }), /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
-        children: project.problem
-      }), /*#__PURE__*/(0, _jsxRuntime.jsx)("h3", {
-        children: "Objectifs techniques"
-      }), /*#__PURE__*/(0, _jsxRuntime.jsx)("ul", {
-        children: project.objectives.map(goal => /*#__PURE__*/(0, _jsxRuntime.jsx)("li", {
-          children: goal
-        }, goal))
-      }), /*#__PURE__*/(0, _jsxRuntime.jsx)("h3", {
-        children: "Conditions et exigences"
-      }), /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
-        children: project.requirements
-      }), project.method.length > 0 && /*#__PURE__*/(0, _jsxRuntime.jsxs)("details", {
-        className: styles.workPlan,
-        children: [/*#__PURE__*/(0, _jsxRuntime.jsx)("summary", {
-          children: "Plan de travail"
-        }), /*#__PURE__*/(0, _jsxRuntime.jsx)("ol", {
-          children: project.method.map(step => /*#__PURE__*/(0, _jsxRuntime.jsx)("li", {
-            children: step
-          }, step))
+    presentation: project.problem.trim() && /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
+      children: project.problem
+    }),
+    methodologie: (method.length > 0 || planned.length > 0 || scope) && /*#__PURE__*/(0, _jsxRuntime.jsxs)(_jsxRuntime.Fragment, {
+      children: [method.length > 0 && /*#__PURE__*/(0, _jsxRuntime.jsx)("ol", {
+        children: method.map(step => /*#__PURE__*/(0, _jsxRuntime.jsx)("li", {
+          children: step
+        }, step))
+      }), scope && /*#__PURE__*/(0, _jsxRuntime.jsxs)(_jsxRuntime.Fragment, {
+        children: [/*#__PURE__*/(0, _jsxRuntime.jsx)("h3", {
+          children: proposed ? "Résultats attendus" : "Portée de l’illustration"
+        }), /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
+          children: project.results
+        })]
+      }), planned.length > 0 && /*#__PURE__*/(0, _jsxRuntime.jsxs)(_jsxRuntime.Fragment, {
+        children: [/*#__PURE__*/(0, _jsxRuntime.jsx)("h3", {
+          children: "Livrables attendus"
+        }), /*#__PURE__*/(0, _jsxRuntime.jsx)("ul", {
+          children: planned.map(item => /*#__PURE__*/(0, _jsxRuntime.jsx)("li", {
+            children: item
+          }, item))
         })]
       })]
     }),
-    cao: /*#__PURE__*/(0, _jsxRuntime.jsxs)(_jsxRuntime.Fragment, {
-      children: [/*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
-        children: (_project$cad = project.cad) !== null && _project$cad !== void 0 ? _project$cad : "La géométrie, les interfaces et les plans restent à documenter."
+    "cahier-des-charges": (objectives.length > 0 || project.requirements.trim()) && /*#__PURE__*/(0, _jsxRuntime.jsxs)(_jsxRuntime.Fragment, {
+      children: [objectives.length > 0 && /*#__PURE__*/(0, _jsxRuntime.jsxs)(_jsxRuntime.Fragment, {
+        children: [/*#__PURE__*/(0, _jsxRuntime.jsx)("h3", {
+          children: "Objectifs techniques"
+        }), /*#__PURE__*/(0, _jsxRuntime.jsx)("ul", {
+          children: objectives.map(goal => /*#__PURE__*/(0, _jsxRuntime.jsx)("li", {
+            children: goal
+          }, goal))
+        })]
+      }), project.requirements.trim() && /*#__PURE__*/(0, _jsxRuntime.jsxs)(_jsxRuntime.Fragment, {
+        children: [/*#__PURE__*/(0, _jsxRuntime.jsx)("h3", {
+          children: "Conditions et exigences"
+        }), /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
+          children: project.requirements
+        })]
+      })]
+    }),
+    "etude-preliminaire": project.assumptions.trim() && /*#__PURE__*/(0, _jsxRuntime.jsxs)(_jsxRuntime.Fragment, {
+      children: [/*#__PURE__*/(0, _jsxRuntime.jsx)("h3", {
+        children: "Hypoth\xE8ses de l\u2019\xE9tude"
+      }), /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
+        children: project.assumptions
+      })]
+    }),
+    "calcul-analytique": ((_project$analytical = project.analytical) === null || _project$analytical === void 0 ? void 0 : _project$analytical.trim()) && /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
+      children: project.analytical
+    }),
+    cao: (view || ((_project$cad = project.cad) === null || _project$cad === void 0 ? void 0 : _project$cad.trim())) && /*#__PURE__*/(0, _jsxRuntime.jsxs)(_jsxRuntime.Fragment, {
+      children: [((_project$cad2 = project.cad) === null || _project$cad2 === void 0 ? void 0 : _project$cad2.trim()) && /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
+        children: project.cad
       }), view && /*#__PURE__*/(0, _jsxRuntime.jsxs)("figure", {
         className: `${styles.plate} ${styles.methodFigure}`,
         children: [/*#__PURE__*/(0, _jsxRuntime.jsx)(_image.default, {
@@ -986,59 +1051,40 @@ async function ProjectPage({
         })]
       })]
     }),
-    "calcul-analytique": /*#__PURE__*/(0, _jsxRuntime.jsxs)(_jsxRuntime.Fragment, {
-      children: [/*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
-        children: (_project$analytical = project.analytical) !== null && _project$analytical !== void 0 ? _project$analytical : "La note de calcul et ses valeurs de référence restent à renseigner."
-      }), /*#__PURE__*/(0, _jsxRuntime.jsx)("h3", {
-        children: "Hypoth\xE8ses de l\u2019\xE9tude"
-      }), /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
-        children: project.assumptions
-      })]
+    simulation: ((_project$simulation = project.simulation) === null || _project$simulation === void 0 ? void 0 : _project$simulation.trim()) && /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
+      children: project.simulation
     }),
-    simulation: /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
-      children: (_project$simulation = project.simulation) !== null && _project$simulation !== void 0 ? _project$simulation : "Aucun modèle numérique documenté dans cette fiche."
-    }),
-    "verification-validation": /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
-      children: project.validation
-    }),
-    optimisation: /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
-      children: (_project$optimization = project.optimization) !== null && _project$optimization !== void 0 ? _project$optimization : "Aucune optimisation documentée pour cette étude."
-    }),
-    resultats: /*#__PURE__*/(0, _jsxRuntime.jsxs)(_jsxRuntime.Fragment, {
-      children: [/*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
-        children: project.results
-      }), project.difficulties && /*#__PURE__*/(0, _jsxRuntime.jsxs)(_jsxRuntime.Fragment, {
+    "verification-validation": (project.validation.trim() || project.conclusion.trim() || ((_project$difficulties = project.difficulties) === null || _project$difficulties === void 0 ? void 0 : _project$difficulties.trim())) && /*#__PURE__*/(0, _jsxRuntime.jsxs)(_jsxRuntime.Fragment, {
+      children: [project.validation.trim() && /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
+        children: project.validation
+      }), ((_project$difficulties2 = project.difficulties) === null || _project$difficulties2 === void 0 ? void 0 : _project$difficulties2.trim()) && /*#__PURE__*/(0, _jsxRuntime.jsxs)(_jsxRuntime.Fragment, {
         children: [/*#__PURE__*/(0, _jsxRuntime.jsx)("h3", {
           children: "Difficult\xE9s rencontr\xE9es"
         }), /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
           children: project.difficulties
         })]
-      }), /*#__PURE__*/(0, _jsxRuntime.jsx)("h3", {
-        children: "Conclusion et limites"
-      }), /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
-        children: project.conclusion
+      }), project.conclusion.trim() && /*#__PURE__*/(0, _jsxRuntime.jsxs)(_jsxRuntime.Fragment, {
+        children: [/*#__PURE__*/(0, _jsxRuntime.jsx)("h3", {
+          children: finished ? "Conclusion et limites" : "Limites de l’étude"
+        }), /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
+          children: project.conclusion
+        })]
       })]
     }),
-    livrables: /*#__PURE__*/(0, _jsxRuntime.jsxs)(_jsxRuntime.Fragment, {
-      children: [!!((_project$plannedDeliv = project.plannedDeliverables) !== null && _project$plannedDeliv !== void 0 && _project$plannedDeliv.length) && /*#__PURE__*/(0, _jsxRuntime.jsxs)(_jsxRuntime.Fragment, {
-        children: [/*#__PURE__*/(0, _jsxRuntime.jsx)("h3", {
-          children: "Livrables attendus"
-        }), /*#__PURE__*/(0, _jsxRuntime.jsx)("ul", {
-          children: project.plannedDeliverables.map(item => /*#__PURE__*/(0, _jsxRuntime.jsx)("li", {
-            children: item
-          }, item))
-        })]
-      }), project.files.length > 0 ? /*#__PURE__*/(0, _jsxRuntime.jsx)("ul", {
-        children: project.files.map(file => /*#__PURE__*/(0, _jsxRuntime.jsx)("li", {
-          children: file.publicUrl ? /*#__PURE__*/(0, _jsxRuntime.jsx)("a", {
-            className: styles.textLink,
-            href: file.publicUrl,
-            children: file.title
-          }) : file.title
-        }, file.id))
-      }) : !((_project$plannedDeliv2 = project.plannedDeliverables) !== null && _project$plannedDeliv2 !== void 0 && _project$plannedDeliv2.length) && /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
-        children: "Rassembler ici le rapport final, les plans et les fichiers de calcul destin\xE9s \xE0 la consultation."
-      })]
+    optimisation: ((_project$optimization = project.optimization) === null || _project$optimization === void 0 ? void 0 : _project$optimization.trim()) && /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
+      children: project.optimization
+    }),
+    resultats: finished && project.results.trim() && /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
+      children: project.results
+    }),
+    annexes: annexes.length > 0 && /*#__PURE__*/(0, _jsxRuntime.jsx)("ul", {
+      children: annexes.map(file => /*#__PURE__*/(0, _jsxRuntime.jsx)("li", {
+        children: /*#__PURE__*/(0, _jsxRuntime.jsx)("a", {
+          className: styles.textLink,
+          href: file.publicUrl,
+          children: file.title
+        })
+      }, file.id))
     })
   };
   return /*#__PURE__*/(0, _jsxRuntime.jsxs)("main", {
@@ -1081,11 +1127,14 @@ async function ProjectPage({
           width: view ? 1086 : 960,
           height: view ? 482 : 587,
           sizes: "(max-width: 700px) 94vw, (max-width: 1250px) 62vw, 760px"
-        }), /*#__PURE__*/(0, _jsxRuntime.jsx)("figcaption", {
-          children: [(_view$caption = view === null || view === void 0 ? void 0 : view.caption) !== null && _view$caption !== void 0 ? _view$caption : project.caption,
-            drawing && (0, _jsxRuntime.jsx)("p", { children: (0, _jsxRuntime.jsx)("a", {
-              className: styles.textLink, href: drawing.publicUrl, children: "Ouvrir le schéma en PDF"
-            }) })]
+        }), /*#__PURE__*/(0, _jsxRuntime.jsxs)("figcaption", {
+          children: [(_view$caption = view === null || view === void 0 ? void 0 : view.caption) !== null && _view$caption !== void 0 ? _view$caption : project.caption, drawing && /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
+            children: /*#__PURE__*/(0, _jsxRuntime.jsx)("a", {
+              className: styles.textLink,
+              href: drawing.publicUrl,
+              children: "Ouvrir le sch\xE9ma en PDF"
+            })
+          })]
         })]
       }), /*#__PURE__*/(0, _jsxRuntime.jsxs)("aside", {
         className: styles.record,
@@ -2258,13 +2307,21 @@ function ProjectDossier({
 }) {
   var _dossierStages$find;
   const owner = (0, _ownerAccess.useOwnerAccess)();
-  const [stage, setStage] = (0, _react.useState)("cahier-des-charges");
+  const [stage, setStage] = (0, _react.useState)(_methodology.dossierStages[0].id);
   const [paths, setPaths] = (0, _react.useState)([]);
   const [status, setStatus] = (0, _react.useState)("loading");
   const [refresh, setRefresh] = (0, _react.useState)(0);
   const sourceFolder = "cssm/pieces-projets/" + slug;
   const selectedStage = (_dossierStages$find = _methodology.dossierStages.find(s => s.id === stage)) !== null && _dossierStages$find !== void 0 ? _dossierStages$find : _methodology.dossierStages[0];
   const assetFolder = "/pieces-projets/" + slug + "/";
+  const visibleStages = _methodology.dossierStages.map(stage => ({
+    stage,
+    content: sections[stage.id],
+    files: paths.filter(path => path.startsWith(stage.id + "/"))
+  })).filter(({
+    content,
+    files
+  }) => owner.approved || content || files.length > 0);
   (0, _react.useEffect)(() => {
     const controller = new AbortController();
     const timeout = window.setTimeout(() => {
@@ -2294,6 +2351,14 @@ function ProjectDossier({
       controller.abort();
     };
   }, [assetFolder, refresh]);
+
+  // A direct link can target a section that appears only after the index loads.
+  (0, _react.useEffect)(() => {
+    var _document$getElementB;
+    if (refresh !== 0 || status !== "ready") return;
+    const target = _methodology.dossierStages.find(s => location.hash === "#" + s.id);
+    if (target && !sections[target.id]) (_document$getElementB = document.getElementById(target.id)) === null || _document$getElementB === void 0 || _document$getElementB.scrollIntoView();
+  }, [refresh, status, sections]);
   function refreshFiles() {
     setStatus("loading");
     setRefresh(value => value + 1);
@@ -2305,9 +2370,9 @@ function ProjectDossier({
       children: [/*#__PURE__*/(0, _jsxRuntime.jsxs)("div", {
         children: [/*#__PURE__*/(0, _jsxRuntime.jsx)("h2", {
           id: "ajouter-des-fichiers",
-          children: "Documents et images du projet"
-        }), /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
-          children: owner.approved ? "Déposez les fichiers depuis leur étape et confirmez la publication sur GitHub." : "Les fichiers publiés sont consultables dans l’étape correspondante du dossier."
+          children: "Dossier du projet"
+        }), owner.approved && /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
+          children: "Choisissez une rubrique et confirmez la publication sur GitHub. Les pi\xE8ces publi\xE9es sont accessibles \xE0 tous."
         })]
       }), owner.controls, owner.approved && /*#__PURE__*/(0, _jsxRuntime.jsxs)(_jsxRuntime.Fragment, {
         children: [/*#__PURE__*/(0, _jsxRuntime.jsxs)("label", {
@@ -2327,7 +2392,23 @@ function ProjectDossier({
           className: styles.uploadNote,
           children: "Publication avec le compte akrem23dzd \xB7 25 Mio par fichier dans le navigateur."
         })]
-      }), /*#__PURE__*/(0, _jsxRuntime.jsxs)("div", {
+      }), visibleStages.length > 0 && /*#__PURE__*/(0, _jsxRuntime.jsx)("nav", {
+        "aria-label": "Sommaire du dossier",
+        children: visibleStages.map(({
+          stage,
+          files
+        }, index) => /*#__PURE__*/(0, _jsxRuntime.jsxs)("a", {
+          href: "#" + stage.id,
+          children: [/*#__PURE__*/(0, _jsxRuntime.jsxs)("span", {
+            children: [index + 1, ". ", stage.title]
+          }), files.length > 0 && /*#__PURE__*/(0, _jsxRuntime.jsxs)("small", {
+            children: [/*#__PURE__*/(0, _jsxRuntime.jsx)(_lucideReact.Paperclip, {
+              size: 14,
+              "aria-hidden": true
+            }), files.length, " ", files.length === 1 ? "pièce" : "pièces"]
+          })]
+        }, stage.id))
+      }), (owner.approved || paths.length > 0 || status !== "ready") && /*#__PURE__*/(0, _jsxRuntime.jsxs)("div", {
         className: styles.fileStatus,
         children: [/*#__PURE__*/(0, _jsxRuntime.jsx)("span", {
           role: "status",
@@ -2341,8 +2422,11 @@ function ProjectDossier({
       })]
     }), /*#__PURE__*/(0, _jsxRuntime.jsx)("div", {
       className: styles.dossier,
-      children: _methodology.dossierStages.map((s, index) => {
-        const files = paths.filter(path => path.startsWith(s.id + "/"));
+      children: visibleStages.map(({
+        stage: s,
+        files,
+        content
+      }, index) => {
         return /*#__PURE__*/(0, _jsxRuntime.jsxs)("section", {
           id: s.id,
           "aria-labelledby": s.id + "-titre",
@@ -2352,7 +2436,9 @@ function ProjectDossier({
               className: styles.stageNumber,
               children: [index + 1, "."]
             }), " ", s.title]
-          }), sections[s.id], owner.approved && /*#__PURE__*/(0, _jsxRuntime.jsx)(UploadActions, {
+          }), content, owner.approved && !content && files.length === 0 && /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
+            children: s.evidence
+          }), owner.approved && /*#__PURE__*/(0, _jsxRuntime.jsx)(UploadActions, {
             folder: sourceFolder,
             stage: s
           }), files.length > 0 && /*#__PURE__*/(0, _jsxRuntime.jsxs)("div", {
@@ -3878,20 +3964,35 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.dossierStages = void 0;
 const dossierStages = exports.dossierStages = [{
+  id: "presentation",
+  title: "Présentation générale",
+  task: "Présenter le système, son contexte d’utilisation et le problème à résoudre. Indiquer le périmètre de l’étude et son état d’avancement.",
+  evidence: "Une fiche de présentation avec une vue légendée du système et la question étudiée."
+}, {
+  id: "methodologie",
+  title: "Méthodologie de réalisation",
+  task: "Décrire les étapes de travail et leur enchaînement. Préciser les données, les outils et les livrables prévus pour chaque étape.",
+  evidence: "Un plan de travail ou un organigramme reliant les données d’entrée aux décisions à prendre."
+}, {
   id: "cahier-des-charges",
   title: "Cahier des charges",
   task: "Formuler le besoin, le contexte d’utilisation et les objectifs. Traduire les contraintes de fonctionnement, de géométrie et de fabrication en exigences vérifiables.",
   evidence: "Un tableau reliant chaque exigence à une grandeur, une unité, une valeur cible ou une tolérance et un moyen de contrôle."
 }, {
-  id: "cao",
-  title: "Conception assistée par ordinateur (CAO)",
-  task: "Justifier la solution retenue. Décrire les composants, leurs interfaces et l’ordre d’assemblage. Repérer les cotes qui gouvernent le fonctionnement.",
-  evidence: "Une vue d’ensemble annotée, les dessins de définition et, pour un assemblage, une vue éclatée ou une nomenclature."
+  id: "etude-preliminaire",
+  title: "Étude préliminaire",
+  task: "Recenser les solutions possibles, les données disponibles et les hypothèses. Délimiter le domaine de validité du modèle retenu.",
+  evidence: "Un schéma de principe, un tableau comparatif des solutions ou une liste des hypothèses justifiées."
 }, {
   id: "calcul-analytique",
-  title: "Calcul analytique",
+  title: "Calculs analytiques",
   task: "Poser les hypothèses et leur domaine de validité. Établir les équations, préciser les unités et calculer une valeur de référence pour le prédimensionnement ou la comparaison numérique.",
   evidence: "Une note de calcul reliant les données d’entrée au résultat, avec un contrôle des unités et de l’ordre de grandeur."
+}, {
+  id: "cao",
+  title: "Conception et modélisation",
+  task: "Décrire la géométrie, les interfaces ou l’architecture du modèle. Justifier les paramètres qui déterminent son fonctionnement.",
+  evidence: "Une vue CAO annotée, un plan coté, une nomenclature ou un schéma du modèle de calcul."
 }, {
   id: "simulation",
   title: "Simulation numérique",
@@ -3904,9 +4005,14 @@ const dossierStages = exports.dossierStages = [{
   evidence: "Une comparaison sur la même grandeur et dans les mêmes conditions. Chiffrer les écarts, discuter les incertitudes et préciser ce qui reste à valider."
 }, {
   id: "optimisation",
-  title: "Optimisation de la conception",
+  title: "Optimisation",
   task: "Lorsque l’étude s’y prête, choisir les variables, le critère à améliorer et les contraintes à respecter. Comparer les variantes dans les mêmes conditions et justifier le choix final.",
-  evidence: "Un tableau avant/après avec le gain obtenu et le contrôle des contraintes. Si cette phase est hors périmètre, en indiquer la raison."
+  evidence: "Un tableau comparant la solution initiale et la variante retenue, avec le gain obtenu et le contrôle des contraintes."
+}, {
+  id: "fabrication",
+  title: "Fabrication et expérimentation",
+  task: "Pour les projets réalisés ou testés, décrire le procédé de fabrication, le montage d’essai, les instruments et les conditions de mesure.",
+  evidence: "Une gamme de fabrication, des photos du prototype ou un protocole d’essai accompagné des relevés."
 }, {
   id: "resultats",
   title: "Résultats et discussion",
@@ -3914,9 +4020,14 @@ const dossierStages = exports.dossierStages = [{
   evidence: "Un tableau, une courbe ou une illustration légendée, accompagné d’une conclusion qui précise les limites de l’étude."
 }, {
   id: "livrables",
-  title: "Livrables techniques",
-  task: "Rassembler les pièces qui permettent de relire ou de reproduire l’étude. Associer le rapport final aux fichiers techniques effectivement disponibles.",
-  evidence: "Selon le projet, rapport PDF, CAO ou STEP, plans, fichiers de simulation, scripts, tableaux de résultats, graphiques ou vidéo de fonctionnement."
+  title: "Rapport final et synthèse",
+  task: "Résumer la démarche, les décisions et les résultats essentiels. Distinguer les objectifs atteints des points encore ouverts.",
+  evidence: "Le rapport final en PDF, une synthèse illustrée ou le diaporama de soutenance."
+}, {
+  id: "annexes",
+  title: "Annexes et fichiers sources",
+  task: "Regrouper les références et les fichiers utiles pour reproduire l’étude. Préciser les versions des logiciels et les étapes de lecture.",
+  evidence: "Des fichiers CAO ou STEP, des scripts, des jeux de données ou des feuilles de calcul accompagnés d’une notice."
 }];
 
 },

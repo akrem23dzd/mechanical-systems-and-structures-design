@@ -13,7 +13,7 @@
 
 Les fichiers de ce dépôt sont publics. Vérifier les données personnelles, les métadonnées et les droits de diffusion avant de publier.
 
-1. Depuis sa propre fiche projet, le propriétaire ouvre le mode de gestion et autorise son onglet avec le [workflow de vérification](workflows/check-owner-access.yml).
+1. Sur la fiche du projet, le propriétaire ajoute `?gestion=1#pieces-jointes` à la fin de l’adresse et autorise son onglet avec le [workflow de vérification](workflows/check-owner-access.yml).
 2. Il choisit l’étape du dossier puis le type de pièce. Les commandes ouvrent le dossier correspondant sur GitHub.
 3. Après publication sur `main`, attendre la fin du déploiement Pages et utiliser **Actualiser** dans la fiche.
 
@@ -21,14 +21,21 @@ Un plan de l’étau se range par exemple dans [etau-mecanique/cao/documents/](.
 
 | Étape | Dossier |
 | --- | --- |
+| Présentation générale | `presentation` |
+| Méthodologie de réalisation | `methodologie` |
 | Cahier des charges | `cahier-des-charges` |
-| Conception assistée par ordinateur | `cao` |
-| Calcul analytique | `calcul-analytique` |
+| Étude préliminaire | `etude-preliminaire` |
+| Calculs analytiques | `calcul-analytique` |
+| Conception et modélisation | `cao` |
 | Simulation numérique | `simulation` |
 | Vérification et validation | `verification-validation` |
-| Optimisation de la conception | `optimisation` |
+| Optimisation | `optimisation` |
+| Fabrication et expérimentation | `fabrication` |
 | Résultats et discussion | `resultats` |
-| Livrables techniques | `livrables` |
+| Rapport final et synthèse | `livrables` |
+| Annexes et fichiers sources | `annexes` |
+
+Le propriétaire autorisé voit les treize rubriques et les commandes de dépôt. Les visiteurs voient les rubriques qui contiennent du texte, une illustration ou au moins une pièce publiée. Après le déploiement de GitHub Pages, actualiser la liste pour voir les ajouts ou les retraits. Les fichiers déposés dans ce dépôt sont publics.
 
 Les fichiers `.gitkeep` conservent les dossiers vides. Chaque `index.json` est un modèle Liquid que GitHub Pages transforme en liste de pièces. Conserver le traitement Jekyll et placer la documentation en dehors des répertoires de pièces.
 
