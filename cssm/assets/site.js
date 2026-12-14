@@ -639,10 +639,26 @@ function listenToSemester(onChange) {
 }
 function selectedSemester() {
   const match = /^#s(10|[1-9])$/.exec(window.location.hash);
-  return match ? Number(match[1]) : 7;
+  return match ? Number(match[1]) : null;
 }
 function SemesterBrowser() {
-  const number = (0, _react.useSyncExternalStore)(listenToSemester, selectedSemester, () => 7);
+  const requested = (0, _react.useSyncExternalStore)(listenToSemester, selectedSemester, () => null);
+  const number = requested !== null && requested !== void 0 ? requested : 7;
+  const panel = (0, _react.useRef)(null);
+  (0, _react.useEffect)(() => {
+    if (!requested) return;
+    const frame = requestAnimationFrame(() => {
+      var _panel$current;
+      const heading = (_panel$current = panel.current) === null || _panel$current === void 0 || (_panel$current = _panel$current.querySelector("h2")) === null || _panel$current === void 0 ? void 0 : _panel$current.getBoundingClientRect();
+      if (heading && (heading.top < 0 || heading.bottom > window.innerHeight)) {
+        var _panel$current2;
+        (_panel$current2 = panel.current) === null || _panel$current2 === void 0 || _panel$current2.scrollIntoView({
+          block: "start"
+        });
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [requested]);
   const current = _curriculum.default[number - 1];
   return /*#__PURE__*/(0, _jsxRuntime.jsxs)("div", {
     className: styles.grid,
@@ -673,6 +689,8 @@ function SemesterBrowser() {
         }, year))
       })]
     }), /*#__PURE__*/(0, _jsxRuntime.jsxs)("section", {
+      ref: panel,
+      id: "s" + number,
       className: styles.panel,
       "aria-labelledby": "semester-heading",
       children: [/*#__PURE__*/(0, _jsxRuntime.jsxs)("div", {
@@ -1410,6 +1428,16 @@ function ContactForm({
   const [feedback, setFeedback] = (0, _react.useState)("");
   const body = draft ? formatBody(draft) : "";
   const text = draft ? "Objet : " + draft.subject + "\n\n" + body : "";
+  function edit(field, value) {
+    setDraft(null);
+    setFeedback("");
+    if (!errors[field]) return;
+    const result = schema.shape[field].safeParse(value);
+    setErrors(previous => ({
+      ...previous,
+      [field]: result.success ? undefined : result.error.issues[0].message
+    }));
+  }
   function prepare(event) {
     event.preventDefault();
     const form = event.currentTarget;
@@ -1463,11 +1491,6 @@ function ContactForm({
       method: "dialog",
       noValidate: true,
       onSubmit: prepare,
-      onChange: () => {
-        setDraft(null);
-        setErrors({});
-        setFeedback("");
-      },
       children: [fields.map(({
         name,
         label,
@@ -1480,6 +1503,7 @@ function ContactForm({
           maxLength: limit,
           required: true,
           autoComplete,
+          onChange: event => edit(name, event.currentTarget.value),
           "aria-invalid": !!errors[name],
           "aria-describedby": errors[name] ? name + "-error" : undefined
         };
@@ -2064,29 +2088,57 @@ function useOwnerAccess() {
   (0, _react.useEffect)(() => {
     const fingerprint = session === null || session === void 0 ? void 0 : session.code;
     if (!fingerprint) return;
-    const controller = new AbortController();
-    let latest = 0;
+    let pending;
+    function cancel() {
+      var _pending;
+      (_pending = pending) === null || _pending === void 0 || _pending.abort();
+      pending = undefined;
+    }
+    function suspend() {
+      cancel();
+      setApproved(false);
+    }
     const verify = async () => {
-      const request = ++latest;
+      cancel();
+      const controller = new AbortController();
+      pending = controller;
+      const timeout = window.setTimeout(() => controller.abort(), 15000);
       try {
+        // A restored history entry may outlive the tab's signed-in session.
+        const current = await readTabCode(false);
+        if (pending !== controller) return;
+        if (current !== fingerprint) {
+          setApproved(false);
+          setSession(null);
+          return;
+        }
         const valid = await isApproved(fingerprint, controller.signal);
-        if (controller.signal.aborted || request !== latest) return;
+        if (pending !== controller) return;
+        if (controller.signal.aborted) throw new Error("Délai dépassé");
         setApproved(valid);
         setMessage(valid ? "" : "En attente d’une autorisation du propriétaire sur GitHub.");
       } catch {
-        if (controller.signal.aborted || request !== latest) return;
+        if (pending !== controller) return;
         setApproved(false);
         setMessage("Vérification GitHub indisponible. Réessayez dans un instant.");
+      } finally {
+        window.clearTimeout(timeout);
+        if (pending === controller) pending = undefined;
       }
+    };
+    const restore = event => {
+      if (event.persisted) void verify();
     };
     void verify();
     window.addEventListener("focus", verify);
-    window.addEventListener("pageshow", verify);
+    window.addEventListener("pagehide", suspend);
+    window.addEventListener("pageshow", restore);
     const timer = window.setInterval(verify, 10 * 60 * 1000);
     return () => {
-      controller.abort();
+      cancel();
       window.removeEventListener("focus", verify);
-      window.removeEventListener("pageshow", verify);
+      window.removeEventListener("pagehide", suspend);
+      window.removeEventListener("pageshow", restore);
       window.clearInterval(timer);
     };
   }, [session]);
@@ -2215,11 +2267,17 @@ function ProjectDossier({
   const assetFolder = "/pieces-projets/" + slug + "/";
   (0, _react.useEffect)(() => {
     const controller = new AbortController();
+    const timeout = window.setTimeout(() => {
+      controller.abort();
+      setStatus("error");
+    }, 15000);
     // Both Next and the mounted Pages release keep the media folder alongside /projets/.
     const mount = location.pathname.split("/projets/")[0];
     fetch(mount + assetFolder + "index.json", {
       cache: "no-cache",
-      signal: controller.signal
+      signal: controller.signal,
+      credentials: "omit",
+      redirect: "error"
     }).then(response => {
       if (!response.ok) throw new Error("Index indisponible");
       return response.json();
@@ -2230,8 +2288,11 @@ function ProjectDossier({
       }
     }).catch(() => {
       if (!controller.signal.aborted) setStatus("error");
-    });
-    return () => controller.abort();
+    }).finally(() => window.clearTimeout(timeout));
+    return () => {
+      window.clearTimeout(timeout);
+      controller.abort();
+    };
   }, [assetFolder, refresh]);
   function refreshFiles() {
     setStatus("loading");
@@ -2270,7 +2331,7 @@ function ProjectDossier({
         className: styles.fileStatus,
         children: [/*#__PURE__*/(0, _jsxRuntime.jsx)("span", {
           role: "status",
-          children: status === "loading" ? "Chargement des pièces…" : status === "error" ? "La liste des pièces est momentanément indisponible." : paths.length ? `${paths.length} ${paths.length === 1 ? "pièce publiée" : "pièces publiées"}` : "Aucune pièce jointe pour le moment."
+          children: status === "loading" ? "Chargement des pièces…" : status === "error" ? paths.length ? "Actualisation impossible. La dernière liste chargée reste affichée." : "La liste des pièces est momentanément indisponible." : paths.length ? `${paths.length} ${paths.length === 1 ? "pièce publiée" : "pièces publiées"}` : "Aucune pièce jointe pour le moment."
         }), /*#__PURE__*/(0, _jsxRuntime.jsx)("button", {
           type: "button",
           onClick: refreshFiles,
@@ -2445,6 +2506,29 @@ function subscribeTheme(callback) {
 function Header() {
   const pathname = (0, _navigation.usePathname)();
   const [open, setOpen] = (0, _react.useState)(false);
+  (0, _react.useEffect)(() => {
+    if (!open) return;
+    const mobile = window.matchMedia("(max-width: 960px)");
+    const closeOnDesktop = () => {
+      if (!mobile.matches) {
+        setOpen(false);
+        requestAnimationFrame(() => {
+          var _nav$querySelector;
+          const nav = document.querySelector(".wide-nav");
+          const active = (_nav$querySelector = nav === null || nav === void 0 ? void 0 : nav.querySelector('a[aria-current="page"]')) !== null && _nav$querySelector !== void 0 ? _nav$querySelector : nav === null || nav === void 0 ? void 0 : nav.querySelector("a");
+          active === null || active === void 0 || active.focus({
+            preventScroll: true
+          });
+        });
+      }
+    };
+    if (mobile.addEventListener) {
+      mobile.addEventListener("change", closeOnDesktop);
+      return () => mobile.removeEventListener("change", closeOnDesktop);
+    }
+    mobile.addListener(closeOnDesktop);
+    return () => mobile.removeListener(closeOnDesktop);
+  }, [open]);
   const dark = (0, _react.useSyncExternalStore)(subscribeTheme, () => document.documentElement.dataset.theme === "dark", () => false);
   function switchTheme() {
     const theme = dark ? "light" : "dark";

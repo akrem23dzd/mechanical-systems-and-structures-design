@@ -7,6 +7,23 @@ const site = 'https://akrem23dzd.github.io/mechanical-systems-and-structures-des
 const read = name => fs.readFileSync(path.join(root, name), 'utf8');
 const readme = read('README.md');
 const landing = read('index.html');
+const htmlFiles = fs.readdirSync(root, {recursive:true}).map(f => f.split(path.sep).join('/'))
+  .filter(f => /^(?:index|404|cssm\/.*)\.html$/.test(f));
+const approvals = 'https://api.github.com/repos/akrem23dzd/mechanical-systems-and-structures-design/actions/workflows/443219847/runs';
+for (const name of htmlFiles) {
+  const doc = read(name);
+  const policy = doc.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/i);
+  assert.ok(policy && policy.index < doc.indexOf('<link'), 'Missing or late CSP in ' + name);
+  const rules = policy[1].split(';').map(item => item.trim());
+  for (const rule of ["default-src 'none'", "script-src 'self'", "script-src-attr 'none'",
+    "object-src 'none'", "base-uri 'none'", "frame-src 'none'"]) {
+    assert.ok(rules.includes(rule), name + ' missing ' + rule);
+  }
+  const project = /^cssm\/projets\/[^/]+\/index\.html$/.test(name);
+  assert.ok(rules.includes(project ? "connect-src 'self' " + approvals : "connect-src 'none'"), name);
+  assert.ok(rules.includes(name === 'cssm/projets/index.html' ? "form-action 'self'" : "form-action 'none'"), name);
+  assert.ok(doc.includes('<meta name="referrer" content="no-referrer">'), name);
+}
 assert.match(landing, /http-equiv="refresh" content="0; url=\.\/cssm\/"/i);
 assert.ok(landing.includes('href="./cssm/"') && landing.includes('href="' + site + '"'));
 assert.ok(!fs.existsSync(path.join(root, '.nojekyll')), 'Pages must generate the attachment indexes');

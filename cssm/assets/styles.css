@@ -146,7 +146,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
  .project-row { gap: 1.25rem; }.section-row { align-items: start; flex-wrap: wrap; }.profile-band,.footer-inner { align-items: start; flex-direction: column; }
  .site-footer nav { justify-content: flex-start; }.home-section { padding-block: 2.4rem; }.section-row .secondary-btn { min-height: 40px; }
 }
-@media(max-width:400px) { .contact-nav { display: none; }.hero-actions { gap: .45rem; }.hero-actions a { padding-inline: .75rem; }.hero-kicker { font-size: .75rem; } }
+@media(max-width:480px) { .contact-nav { display: none; } }
+@media(max-width:400px) { .hero-actions { gap: .45rem; }.hero-actions a { padding-inline: .75rem; }.hero-kicker { font-size: .75rem; } }
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 
 .parcours_grid {

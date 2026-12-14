@@ -67,6 +67,12 @@ async function test(browser,width) {
   for (const name of ['documents','images']) {
     assert.equal(await page.locator('#pieces-jointes a[href$="/cao/'+name+'"]').count(),1);
   }
+  // Browser history may restore a tab after the approved session has ended.
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', {persisted:true})));
+  await page.locator('a[href*="/upload/"]').first().waitFor({state:'detached'});
+  await checkHidden();
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted:true})));
+  await page.getByLabel('Étape du dossier').waitFor();
   await page.getByRole('button',{name:'Quitter le mode propriétaire'}).click();
   await checkHidden();
   await page.reload();

@@ -13,6 +13,7 @@ async function test(browser) {
   await context.addInitScript(() => {
     Object.defineProperty(URL, 'canParse', { value: undefined });
     Object.defineProperty(Object, 'hasOwn', { value: undefined });
+    Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('Indisponible'); } });
   });
   const page = await context.newPage();
   page.setDefaultTimeout(9000);
@@ -34,9 +35,11 @@ async function test(browser) {
     }
     return route.fulfill({ path: file });
   });
+  await page.emulateMedia({colorScheme: 'dark'});
   await page.goto(site);
   await page.waitForURL(base);
   await page.locator('main h1').waitFor();
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
   const menu = page.getByRole('button', { name: 'Ouvrir le menu' });
   await menu.click();
   const dialog = page.getByRole('dialog');
@@ -45,6 +48,22 @@ async function test(browser) {
   await page.waitForURL(base + 'contact/');
   await page.locator('main h1').waitFor();
   assert.match(await page.title(), /^Contact/);
+
+  await page.getByRole('button', {name:'Préparer le brouillon'}).click();
+  await page.getByLabel('Votre nom').fill('Exemple');
+  assert.equal(await page.locator('[aria-invalid="true"]').count(), 3);
+  for (const width of [401, 412, 430, 480, 481]) {
+    await page.setViewportSize({width, height: 640});
+    await page.evaluate(() => document.fonts.ready);
+    const rect = await menu.boundingBox();
+    assert.ok(rect && rect.x >= 0 && rect.x + rect.width <= width, 'Menu clipped at ' + width);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  }
+  await menu.click();
+  await dialog.waitFor();
+  await page.setViewportSize({width:1280, height:800});
+  await dialog.waitFor({state:'detached'});
+  assert.equal(await page.evaluate(() => document.body.style.overflow), '');
 
   await page.goto(base + 'projets/');
   for (const [query, slug] of [
@@ -62,10 +81,15 @@ async function test(browser) {
   await page.getByRole('article').getByRole('link').click();
   await page.getByRole('link', { name: 'Consulter les pièces jointes' }).click();
   assert.ok(page.url().endsWith('/bielle-manivelle/#pieces-jointes'));
+  await page.setViewportSize({width:390, height:640});
   await page.goto(base + 'parcours/#s1');
   for (const n of [1, 10, 7]) {
     await page.getByRole('link', { name: 'Semestre ' + n, exact: true }).click();
     await page.getByRole('heading', { name: 'Semestre ' + n, exact: true }).waitFor();
+    await page.waitForFunction(() => {
+      const rect = document.querySelector('#semester-heading')?.getBoundingClientRect();
+      return rect && rect.top >= 0 && rect.bottom <= innerHeight;
+    });
   }
   await page.goBack();
   await page.getByRole('heading', { name: 'Semestre 10', exact: true }).waitFor();
