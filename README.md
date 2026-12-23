@@ -6,6 +6,8 @@
 
 Chaque dossier présente une question de mécanique, un schéma et une démarche d’étude. Les documents publiés sont classés par étape, du cahier des charges aux livrables.
 
+Pour partager une étape précise, sélectionnez-la dans le sommaire du dossier, puis copiez l’adresse affichée par le navigateur. [Voir la conception du support mécanique](https://akrem23dzd.github.io/mechanical-systems-and-structures-design/cssm/projets/support-mecanique/#cao).
+
 ## Trois démonstrations en cours
 
 | [Réducteur à engrenages](https://akrem23dzd.github.io/mechanical-systems-and-structures-design/cssm/projets/reducteur-a-engrenages/) | [Support mécanique](https://akrem23dzd.github.io/mechanical-systems-and-structures-design/cssm/projets/support-mecanique/) | [Échangeur thermique](https://akrem23dzd.github.io/mechanical-systems-and-structures-design/cssm/projets/echangeur-thermique/) |
