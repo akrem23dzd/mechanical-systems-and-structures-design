@@ -81,6 +81,31 @@ async function test(browser) {
   await page.getByRole('article').getByRole('link').click();
   await page.getByRole('link', { name: 'Consulter les pièces jointes' }).click();
   assert.ok(page.url().endsWith('/bielle-manivelle/#pieces-jointes'));
+  // Load the actual app after the browser has already looked for the fragment.
+  for (const [pathName, id] of [
+    ['projets/support-mecanique/', 'cao'],
+    ['projets/etau-mecanique/', 'pieces-jointes'],
+    ['methodologie/', 'simulation'],
+  ]) {
+    const target = base + pathName;
+    let script;
+    await page.route(target, route => {
+      const html = fs.readFileSync(path.join(root, 'cssm', pathName, 'index.html'), 'utf8')
+        .replace(/<script src="([^"]+\/assets\/site\.js\?v=\w+)"><\/script>/, (_, src) => {
+          script = src;
+          return '';
+        });
+      return route.fulfill({ contentType: 'text/html', body: html });
+    }, { times: 1 });
+    await page.goto(target + '#' + id, { waitUntil: 'load' });
+    assert.ok(script);
+    await page.addScriptTag({ url: script });
+    await page.locator('#' + id).waitFor();
+    await page.waitForFunction(name => {
+      const top = document.getElementById(name).getBoundingClientRect().top;
+      return top >= 0 && top < innerHeight;
+    }, id);
+  }
   await page.setViewportSize({width:390, height:640});
   await page.goto(base + 'parcours/#s1');
   for (const n of [1, 10, 7]) {

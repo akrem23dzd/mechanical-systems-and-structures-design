@@ -76,6 +76,19 @@ async function test(browser,width) {
   await page.locator('section#annexes').waitFor({state:'detached'});
   await checkPublicStages();
   await checkHidden();
+  // Re-check an empty index without leaving the page, including keyboard use.
+  const refresh = page.getByRole('button',{name:/^Actualiser/});
+  await page.goto(base+projects[1]+'#annexes');
+  await page.getByRole('button',{name:'Actualiser les pièces jointes',exact:true}).waitFor();
+  await checkPublicStages();
+  attachments = ['annexes/documents/Notice.pdf'];
+  await refresh.press('Enter');
+  await page.locator('#annexes a').waitFor();
+  await page.waitForFunction(() => {
+    const rect = document.querySelector('#annexes h2').getBoundingClientRect();
+    return rect.top >= 0 && rect.bottom <= innerHeight;
+  });
+  await checkHidden();
   assert.equal(calls,0);
   attachments = plan;
   await page.goto(base+projects[0]+'?gestion=1');

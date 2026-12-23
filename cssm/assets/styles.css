@@ -396,7 +396,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .projects_ownerButton {justify-self:start;cursor:pointer;min-height:44px;}
 .projects_fileStatus {padding-top:.7rem;border-top:1px solid var(--line);font-size:.88rem;color:var(--sub);}
 .projects_fileStatus button {padding:.25rem .1rem;color:var(--action);text-decoration:underline;text-underline-offset:.16em;cursor:pointer;}
-.projects_fileStatus button:disabled {opacity:.55;cursor:default;}
+.projects_fileStatus button[aria-disabled="true"] {opacity:.55;cursor:default;}
 .projects_stageFiles {margin-top:1.15rem;}
 .projects_stageFiles ul {display:flex;flex-wrap:wrap;gap:.6rem;list-style:none;padding:0;}
 .projects_stageFiles li {min-width:0;max-width:100%;margin:0;}

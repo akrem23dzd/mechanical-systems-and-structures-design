@@ -2271,6 +2271,23 @@ function readPaths(value) {
     numeric: true
   }));
 }
+function FilePreview({
+  src
+}) {
+  const [failed, setFailed] = (0, _react.useState)(false);
+  return failed ? /*#__PURE__*/(0, _jsxRuntime.jsx)(_lucideReact.Paperclip, {
+    size: 17,
+    "aria-hidden": true
+  }) : /*#__PURE__*/(0, _jsxRuntime.jsx)(_image.default, {
+    unoptimized: true,
+    src: src,
+    alt: "",
+    width: 300,
+    height: 190,
+    className: styles.fileThumb,
+    onError: () => setFailed(true)
+  });
+}
 function UploadActions({
   folder,
   stage
@@ -2311,6 +2328,7 @@ function ProjectDossier({
   const [paths, setPaths] = (0, _react.useState)([]);
   const [status, setStatus] = (0, _react.useState)("loading");
   const [refresh, setRefresh] = (0, _react.useState)(0);
+  const pendingStage = (0, _react.useRef)(null);
   const sourceFolder = "cssm/pieces-projets/" + slug;
   const selectedStage = (_dossierStages$find = _methodology.dossierStages.find(s => s.id === stage)) !== null && _dossierStages$find !== void 0 ? _dossierStages$find : _methodology.dossierStages[0];
   const assetFolder = "/pieces-projets/" + slug + "/";
@@ -2352,14 +2370,21 @@ function ProjectDossier({
     };
   }, [assetFolder, refresh]);
 
-  // A direct link can target a section that appears only after the index loads.
+  // Keep a missing destination through a failed or empty first request.
   (0, _react.useEffect)(() => {
-    var _document$getElementB;
-    if (refresh !== 0 || status !== "ready") return;
     const target = _methodology.dossierStages.find(s => location.hash === "#" + s.id);
-    if (target && !sections[target.id]) (_document$getElementB = document.getElementById(target.id)) === null || _document$getElementB === void 0 || _document$getElementB.scrollIntoView();
-  }, [refresh, status, sections]);
+    pendingStage.current = target && !document.getElementById(target.id) ? target.id : null;
+  }, [slug]);
+  (0, _react.useEffect)(() => {
+    const id = pendingStage.current;
+    if (!id) return;
+    const section = document.getElementById(id);
+    if (!section) return;
+    pendingStage.current = null;
+    if (location.hash === "#" + id) section.scrollIntoView();
+  }, [paths, owner.approved]);
   function refreshFiles() {
+    if (status === "loading") return;
     setStatus("loading");
     setRefresh(value => value + 1);
   }
@@ -2408,16 +2433,16 @@ function ProjectDossier({
             }), files.length, " ", files.length === 1 ? "pièce" : "pièces"]
           })]
         }, stage.id))
-      }), (owner.approved || paths.length > 0 || status !== "ready") && /*#__PURE__*/(0, _jsxRuntime.jsxs)("div", {
+      }), /*#__PURE__*/(0, _jsxRuntime.jsxs)("div", {
         className: styles.fileStatus,
         children: [/*#__PURE__*/(0, _jsxRuntime.jsx)("span", {
           role: "status",
-          children: status === "loading" ? "Chargement des pièces…" : status === "error" ? paths.length ? "Actualisation impossible. La dernière liste chargée reste affichée." : "La liste des pièces est momentanément indisponible." : paths.length ? `${paths.length} ${paths.length === 1 ? "pièce publiée" : "pièces publiées"}` : "Aucune pièce jointe pour le moment."
+          children: status === "loading" ? "Chargement des pièces…" : status === "error" ? paths.length ? "Actualisation impossible. La dernière liste chargée reste affichée." : "La liste des pièces est momentanément indisponible." : paths.length ? `${paths.length} ${paths.length === 1 ? "pièce publiée" : "pièces publiées"}` : owner.approved || refresh > 0 ? "Aucune pièce jointe pour le moment." : ""
         }), /*#__PURE__*/(0, _jsxRuntime.jsx)("button", {
           type: "button",
           onClick: refreshFiles,
-          disabled: status === "loading",
-          children: "Actualiser"
+          "aria-disabled": status === "loading",
+          children: status === "ready" && !paths.length && !owner.approved && !refresh ? "Actualiser les pièces jointes" : "Actualiser"
         })]
       })]
     }), /*#__PURE__*/(0, _jsxRuntime.jsx)("div", {
@@ -2457,14 +2482,9 @@ function ProjectDossier({
                     href: href,
                     target: "_blank",
                     rel: "noopener noreferrer",
-                    children: [isImage ? /*#__PURE__*/(0, _jsxRuntime.jsx)(_image.default, {
-                      unoptimized: true,
-                      src: assetFolder + encoded,
-                      alt: "",
-                      width: 300,
-                      height: 190,
-                      className: styles.fileThumb
-                    }) : /*#__PURE__*/(0, _jsxRuntime.jsx)(_lucideReact.Paperclip, {
+                    children: [isImage ? /*#__PURE__*/(0, _jsxRuntime.jsx)(FilePreview, {
+                      src: assetFolder + encoded
+                    }, refresh) : /*#__PURE__*/(0, _jsxRuntime.jsx)(_lucideReact.Paperclip, {
                       size: 17,
                       "aria-hidden": true
                     }), /*#__PURE__*/(0, _jsxRuntime.jsx)("span", {
@@ -20310,6 +20330,11 @@ function requireModule(name,importer=""){
   const module={exports:{}};cache.set(resolved,module);
   factories[resolved](module,module.exports,s=>requireModule(s,resolved));return module.exports;
 }
+function revealFragment(content){
+  if(!content || !location.hash || window.scrollY!==0)return;
+  const target=document.getElementById(location.hash.slice(1));
+  if(target && content.contains(target))target.scrollIntoView({block:"start"});
+}
 async function start(){
   
   const {Header}=requireModule("components/shell/header"),{Footer}=requireModule("components/shell/footer");
@@ -20322,7 +20347,7 @@ async function start(){
     title=entry.generateMetadata?(await entry.generateMetadata(args)).title:entry.metadata?.title;
   }catch(e){if(e.message!=="PAGE_NOT_FOUND")throw e;page=h(requireModule("app/not-found").default);title="Page introuvable"}
   if(typeof title==="string")document.title=title+" · CSSM Engineering Portfolio";
-  ReactDOM.createRoot(document.getElementById("portfolio")).render(h(React.Fragment,null,h("a",{className:"skip-link",href:"#contenu"},"Aller au contenu"),h(Header),h("div",{id:"contenu",tabIndex:-1},page),h(Footer)));
+  ReactDOM.createRoot(document.getElementById("portfolio")).render(h(React.Fragment,null,h("a",{className:"skip-link",href:"#contenu"},"Aller au contenu"),h(Header),h("div",{id:"contenu",tabIndex:-1,ref:revealFragment},page),h(Footer)));
 
 }
 start().catch(e=>{console.error(e);document.getElementById("portfolio").textContent="Impossible d’ouvrir cette page du portfolio."});
