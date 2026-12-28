@@ -12,6 +12,7 @@ const mount = '/mechanical-systems-and-structures-design/';
 const origin = 'https://portfolio.test';
 const drawing = 'cssm/pieces-projets/etau-mecanique/cao/';
 const reviewedAssets = new Map([
+  ['cssm/pieces-projets/soufflante-centrifuge-cb300/cao/documents/soufflante-centrifuge-cb300.pdf', '2b9fcef78dded85b55d841c57d49b22ca8635032'],
   ['cssm/pieces-projets/reducteur-a-engrenages/cao/documents/reducteur-a-engrenages.pdf', '034618d69cbea1c161dbbd88cbae1003bf17e13f'],
   ['cssm/pieces-projets/support-mecanique/cao/documents/support-mecanique.pdf', '94461c41214beb87d9b022df27020cc3c4c730c5'],
   ['cssm/pieces-projets/echangeur-thermique/cao/documents/echangeur-thermique.pdf', '19529bda9846a7105e464e09dbac548ea237331e'],

@@ -8,6 +8,16 @@ Chaque dossier présente une question de mécanique, un schéma et une démarche
 
 Pour partager une étape précise, sélectionnez-la dans le sommaire du dossier, puis copiez l’adresse affichée par le navigateur. [Voir la conception du support mécanique](https://akrem23dzd.github.io/mechanical-systems-and-structures-design/cssm/projets/support-mecanique/#cao).
 
+## Étude en cours
+
+### [Soufflante centrifuge CB300](https://akrem23dzd.github.io/mechanical-systems-and-structures-design/cssm/projets/soufflante-centrifuge-cb300/)
+
+[![Modèle de la soufflante CB300 sur son châssis](cssm/projets/soufflante-centrifuge-cb300/partage.jpg)](https://akrem23dzd.github.io/mechanical-systems-and-structures-design/cssm/projets/soufflante-centrifuge-cb300/)
+
+La roue de 300 mm tourne à 1 500 tr/min. La révision D comprend 43 composants. L’étude compare 43 cas de calcul 2D et documente pourquoi le calcul 3D à 15 mm ne valide pas le nouveau jeu de 16 mm. La cible de 96 L/s sous 300 Pa reste à vérifier sur banc.
+
+[Plans GPS de l’indice D · 15 planches](cssm/pieces-projets/soufflante-centrifuge-cb300/cao/documents/soufflante-centrifuge-cb300.pdf) · [Résultats et discussion](https://akrem23dzd.github.io/mechanical-systems-and-structures-design/cssm/projets/soufflante-centrifuge-cb300/#resultats)
+
 ## Trois démonstrations en cours
 
 | [Réducteur à engrenages](https://akrem23dzd.github.io/mechanical-systems-and-structures-design/cssm/projets/reducteur-a-engrenages/) | [Support mécanique](https://akrem23dzd.github.io/mechanical-systems-and-structures-design/cssm/projets/support-mecanique/) | [Échangeur thermique](https://akrem23dzd.github.io/mechanical-systems-and-structures-design/cssm/projets/echangeur-thermique/) |

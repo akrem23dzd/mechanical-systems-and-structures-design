@@ -198,7 +198,7 @@ function CadPage() {
     method: "Une \xE9tude de conception relie chaque choix de g\xE9om\xE9trie \xE0 une fonction, une liaison ou une contrainte de montage.",
     steps: ["Définir les fonctions et les interfaces entre les pièces.", "Construire la géométrie paramétrique et les liaisons.", "Examiner les interférences et préparer la mise en plan."],
     icon: /*#__PURE__*/(0, _jsxRuntime.jsx)(_lucideReact.Box, {}),
-    slugs: ["reducteur-a-engrenages"]
+    slugs: ["soufflante-centrifuge-cb300", "reducteur-a-engrenages"]
   });
 }
 
@@ -797,7 +797,11 @@ async function ProjectsPage({
     valid
   } = (0, _search.readProjectSearch)(await searchParams);
   const projects = valid ? (0, _catalog.filterProjects)((0, _catalog.listPublicProjects)(), query, domain) : [];
-  const ordered = [...projects.filter(p => p.progress === "proposé"), ...projects.filter(p => p.progress !== "proposé")];
+  const ordered = [
+    ...projects.filter(p => !p.demo && p.progress !== "proposé"),
+    ...projects.filter(p => p.progress === "proposé"),
+    ...projects.filter(p => p.demo && p.progress !== "proposé"),
+  ];
   return /*#__PURE__*/(0, _jsxRuntime.jsxs)("main", {
     className: styles.page,
     children: [/*#__PURE__*/(0, _jsxRuntime.jsxs)("header", {
@@ -808,7 +812,7 @@ async function ProjectsPage({
       }), /*#__PURE__*/(0, _jsxRuntime.jsx)("h1", {
         children: "Projets d\u2019ing\xE9nierie"
       }), /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
-        children: "Parcourez les projets propos\xE9s et les \xE9tudes de d\xE9monstration en conception m\xE9canique, en simulation et en programmation scientifique."
+        children: "Découvrez la soufflante CB300, les études de démonstration et les sujets proposés en conception mécanique, simulation et programmation scientifique."
       }), /*#__PURE__*/(0, _jsxRuntime.jsx)(_link.default, {
         className: styles.methodLink,
         href: "/methodologie",
@@ -981,8 +985,8 @@ async function ProjectPage({
       children: drawing ? "Consulter les pièces jointes" : "Parcourir le dossier"
     })]
   });
-  // The current examples describe illustrations and planned work, not measured results.
-  const scope = !finished && project.results.trim();
+  // Keep expected outcomes separate from numerical results of ongoing studies.
+  const scope = !finished && (proposed || project.demo) && project.results.trim();
   const sections = {
     presentation: project.problem.trim() && /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
       children: project.problem
@@ -1074,7 +1078,7 @@ async function ProjectPage({
     optimisation: ((_project$optimization = project.optimization) === null || _project$optimization === void 0 ? void 0 : _project$optimization.trim()) && /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
       children: project.optimization
     }),
-    resultats: finished && project.results.trim() && /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
+    resultats: (finished || (!proposed && !project.demo)) && project.results.trim() && /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
       children: project.results
     }),
     annexes: annexes.length > 0 && /*#__PURE__*/(0, _jsxRuntime.jsx)("ul", {
@@ -1108,8 +1112,8 @@ async function ProjectPage({
         className: styles.eyebrow,
         children: [project.field, " ", proposed ? /*#__PURE__*/(0, _jsxRuntime.jsx)("span", {
           children: " / Projet propos\xE9"
-        }) : project.demo && /*#__PURE__*/(0, _jsxRuntime.jsx)("span", {
-          children: " / D\xE9monstration"
+        }) : /*#__PURE__*/(0, _jsxRuntime.jsx)("span", {
+          children: project.demo ? " / Démonstration" : finished ? " / Projet terminé" : " / Étude en cours"
         })]
       }), /*#__PURE__*/(0, _jsxRuntime.jsx)("h1", {
         children: project.title
@@ -1132,7 +1136,7 @@ async function ProjectPage({
             children: /*#__PURE__*/(0, _jsxRuntime.jsx)("a", {
               className: styles.textLink,
               href: drawing.publicUrl,
-              children: "Ouvrir le sch\xE9ma en PDF"
+              children: project.demo || proposed ? "Ouvrir le schéma en PDF" : drawing.title
             })
           })]
         })]
@@ -1210,7 +1214,7 @@ function SimulationPage() {
     method: "Le choix du mod\xE8le d\xE9pend de la question pos\xE9e. Les hypoth\xE8ses, les conditions aux limites et la validation d\xE9terminent comment interpr\xE9ter un r\xE9sultat.",
     steps: ["Préciser la grandeur recherchée et les hypothèses physiques.", "Définir les matériaux, la discrétisation et les conditions aux limites.", "Contrôler la sensibilité du calcul et comparer avec une estimation indépendante."],
     icon: /*#__PURE__*/(0, _jsxRuntime.jsx)(_lucideReact.Activity, {}),
-    slugs: ["support-mecanique", "echangeur-thermique"]
+    slugs: ["soufflante-centrifuge-cb300", "support-mecanique", "echangeur-thermique"]
   });
 }
 
@@ -1865,7 +1869,7 @@ function DomainPage({
     }), /*#__PURE__*/(0, _jsxRuntime.jsxs)("section", {
       className: styles.related,
       children: [/*#__PURE__*/(0, _jsxRuntime.jsx)("h2", {
-        children: "\xC9tudes de d\xE9monstration"
+        children: "Projets associés"
       }), /*#__PURE__*/(0, _jsxRuntime.jsxs)("div", {
         className: styles.relatedList,
         children: [projects.map(project => /*#__PURE__*/(0, _jsxRuntime.jsx)(_projectCard.ProjectCard, {
@@ -2030,9 +2034,9 @@ function ProjectCard({
           }), project.progress === "proposé" ? /*#__PURE__*/(0, _jsxRuntime.jsx)("span", {
             className: styles.demo,
             children: "Projet propos\xE9"
-          }) : project.demo && /*#__PURE__*/(0, _jsxRuntime.jsx)("span", {
+          }) : /*#__PURE__*/(0, _jsxRuntime.jsx)("span", {
             className: styles.demo,
-            children: "D\xE9monstration"
+            children: project.demo ? "Démonstration" : project.progress === "terminé" ? "Projet terminé" : "Étude en cours"
           })]
         }), /*#__PURE__*/(0, _jsxRuntime.jsx)("h3", {
           children: project.title
@@ -3675,6 +3679,47 @@ function illustratedProject(slug, stage, title) {
 }
 
 const projectExamples = exports.projectExamples = [{
+    id: "ca396e50-5308-41c1-86bd-2bff227ca300",
+    ...illustratedProject("soufflante-centrifuge-cb300", "cao", "Plans cotés et tolérancement GPS de la soufflante CB300, indice D"),
+    demo: false,
+    featured: true,
+    visibility: "public",
+    status: "published",
+    progress: "en cours",
+    completedOn: null,
+    title: "Soufflante centrifuge CB300",
+    summary: "Une roue de 300 mm peut-elle fournir 96 L/s sous 300 Pa ? Étude du jeu au bec de volute et des limites de la simulation.",
+    field: "Turbomachines",
+    categories: ["cao", "simulation", "dynamique", "programmation"],
+    tags: ["Ventilateur", "Soufflante", "CB300", "Centrifugal blower", "CFD", "SOLIDWORKS", "Python", "MATLAB", "ISO GPS", "Motion Study"],
+    skills: ["Assemblage et cotation GPS", "Cinématique", "Mécanique des fluides", "Analyse de convergence"],
+    tools: ["SOLIDWORKS", "Motion Study", "Flow Simulation", "Python", "MATLAB R2023b"],
+    courses: [course(4, "IST 4.8"), course(5, "CSSM.5.4"), course(7, "CSSM.7.3")],
+    cover: "/images/projets/cb300.webp",
+    coverAlt: "Vue en perspective de la soufflante avec entrée axiale, sortie verticale et moteur sur châssis.",
+    caption: "Vue de principe du premier assemblage. Les 15 planches de l’indice D détaillent les fixations et les jeux révisés.",
+    problem: "La roue aspire l’air dans l’axe et le refoule vers la volute. À chaque passage devant le bec, une pale crée une variation locale de pression. Quel jeu conserver pour éviter le contact sans dégrader le débit ni accentuer les pulsations ?",
+    objectives: [
+      "Définir la transmission du couple et contrôler les dégagements sur un tour.",
+      "Comparer les effets de la vitesse, du diamètre, du nombre de pales, de leur inclinaison et du jeu au bec.",
+      "Vérifier la conservation de la masse et la stabilité du couple avant de dimensionner le moteur.",
+    ],
+    requirements: "Roue de 300 mm à dix pales radiales, entrée de 150 mm, refoulement de 120 × 80 mm et vitesse de référence de 1 500 tr/min. La cible de 96 L/s pour une élévation de pression totale de 300 Pa sert à comparer les variantes. Le point de fonctionnement dépendra de la courbe de résistance du réseau.",
+    assumptions: "L’étude cinématique suppose des pièces rigides. Le modèle plan remplace les pales par une force répartie et impose le débit. Il ne reproduit ni le virage axial à l’entrée ni les fuites en bout de pale. Les calculs 3D disponibles portent sur le jeu initial de 15 mm.",
+    method: [
+      "Comparer les positions du modèle assemblé aux transformations exportées après réouverture du fichier.",
+      "Contrôler le volume balayé, puis calculer le débit et la fréquence de passage des pales à la main.",
+      "Simuler les écoulements interne et externe en 3D. Comparer 43 cas plans sous Python et recalculer leurs indicateurs sous MATLAB sur les trois derniers tours.",
+    ],
+    analytical: "À 96 L/s, la vitesse moyenne normale dans la section de 0,0096 m² vaut 10 m/s. Le produit du débit par la pression visée donne 28,8 W de puissance aéraulique utile. L’arbre tourne à 25 Hz. Les dix pales passent devant le bec toutes les 4 ms, soit une excitation à 250 Hz.",
+    cad: "L’assemblage est passé de 23 à 43 composants. L’indice D introduit un alésage de 25,25 ± 0,05 mm pour l’arbre de 25 mm, quatre taraudages M8, huit vis de liaison M6 et trois goupilles élastiques fendues. Les huit perçages de la bride sont contrôlés en groupe sur un cercle de 178 mm. Le jeu nominal au bec passe de 15 à 16 mm.",
+    simulation: "Dans Motion Study, les sept composants mobiles effectuent un tour en 40 ms à vitesse imposée. Le contrôle géométrique ne relève pas d’interférence volumique à la position initiale. Le calcul interne impose un débit au refoulement. Le calcul externe laisse le jet se développer librement. Les deux configurations répondent à des questions différentes.",
+    validation: "Le dernier itéré du calcul 3D interne indique 359,14 Pa. Pourtant, sur le maillage le plus fin testé, le déséquilibre massique reste à 14,81 % pour un seuil fixé à 0,10 %. Le couple et la pression fluctuent encore. Cette valeur ne permet pas de valider la cible ni de choisir le moteur.",
+    difficulties: "Trois collisions apparentes provenaient d’une translation appliquée deux fois lors de la copie des vis. À l’inverse, le passage de l’arbre présentait un jeu nul sans intersection de matière. La vérification des cotes a révélé ce que le seul contrôle d’interférences laissait passer.",
+    optimization: "Sur la simulation longue, passer de 15 à 25 mm réduit l’amplitude crête à crête de 4,19 Pa. Dans les essais courts, modifier seulement le maillage la fait varier de 8,33 Pa. Le choix de 16 mm réserve une marge mécanique. Son intérêt aérodynamique reste à établir.",
+    results: "À 96 L/s et 1 500 tr/min, le cas plan de référence à force moyenne et jeu de 15 mm donne 380,12 Pa et un rendement calculé de 49,80 %. Les 43 traitements ont été vérifiés sous MATLAB. En affinant la maille de 4 à 3 mm, la pression change encore de 2,80 % et le couple de 4,09 %, au-delà du critère de 2 %.",
+    conclusion: "La validation reste ouverte. Il faut comparer les jeux de 15, 16 et 25 mm à conditions identiques, contrôler les fuites et mesurer débit, pression, couple et vibrations sur banc. L’analyse des contraintes et des vitesses critiques sous Abaqus est prévue. Le dossier ne vaut pas autorisation de fabrication.",
+  }, {
   ...example,
   courses: [course(7, "CSSM.7.3")],
   id: "0e339020-9f2f-47fd-8440-d6ceb16bcfad",

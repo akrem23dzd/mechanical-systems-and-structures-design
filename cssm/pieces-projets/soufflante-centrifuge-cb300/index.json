@@ -1,0 +1,16 @@
+---
+layout: null
+---
+{%- assign prefix = page.path | remove: 'index.json' | prepend: '/' -%}
+{%- assign length = prefix | size -%}
+{%- assign comma = false -%}
+[
+{%- for piece in site.static_files -%}
+  {%- assign start = piece.path | slice: 0, length -%}
+  {%- if start == prefix and piece.name != '.gitkeep' -%}
+    {%- if comma -%},{%- endif -%}
+    {{- piece.path | remove_first: prefix | jsonify -}}
+    {%- assign comma = true -%}
+  {%- endif -%}
+{%- endfor -%}
+]

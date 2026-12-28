@@ -33,7 +33,13 @@ const documents = new Set();
 for (const file of ['README.md', '.github/MAINTENANCE.md']) {
   for (const [, href] of read(file).matchAll(/\]\(([^)]+)\)/g)) {
     if (href.startsWith(site)) {
-      const page = href.slice(site.length);
+      const target = new URL(href);
+      const page = target.pathname.slice(new URL(site).pathname.length);
+      if (target.hash && /^projets\/[^/]+\/$/.test(page)) {
+        const stage = target.hash.slice(1);
+        assert.match(stage, /^[a-z-]+$/);
+        assert.ok(fs.existsSync(path.join(root, 'cssm', 'pieces-projets', page.split('/')[1], stage)), href);
+      }
       assert.ok(fs.existsSync(path.join(root, 'cssm', page, 'index.html')), href);
       const project = page.match(/^projets\/([^/]+)\/$/);
       if (project && file === 'README.md') entries.add(project[1]);

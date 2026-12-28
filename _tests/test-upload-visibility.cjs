@@ -46,7 +46,12 @@ async function test(browser,width) {
     const ids = await sectionIds();
     assert.ok(ids.includes('cao'),page.url());
     assert.deepEqual(ids,stages.filter(id=>ids.includes(id)),page.url());
-    for (const id of fileOnly) assert.ok(!ids.includes(id),'Empty '+id+' on '+page.url());
+    for (const id of fileOnly) {
+      if (id === 'resultats' && page.url().includes('/soufflante-centrifuge-cb300/')) {
+        assert.ok(ids.includes(id));
+        assert.match(await page.locator('#resultats').innerText(), /49,80 %/);
+      } else assert.ok(!ids.includes(id),'Empty '+id+' on '+page.url());
+    }
   }
   await page.goto(base+'methodologie/');
   await page.locator('main section h2').first().waitFor();
