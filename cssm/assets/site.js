@@ -1,5 +1,290 @@
 (()=>{const packedImages=null;
-const factories={"app/parcours/parcours.module.css":function(module,exports,require){
+const factories={"components/editorial/model-viewer.tsx":function(module,exports,require){
+"use client";
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.ModelViewer = ModelViewer;
+const jsx_runtime_1 = require("react/jsx-runtime");
+const react_1 = require("react");
+const link_1 = __importDefault(require("next/link"));
+const geometry_1 = require("@/lib/projects/geometry");
+const views = {
+    "reducteur-a-engrenages": {
+        yaw: -.38, pitch: .43, radius: 4.15, part: "les arbres",
+        detail: "Le pignon jaune compte 16 dents et la roue bleue 32. Pour deux tours du pignon, la roue fait un tour en sens inverse.",
+    },
+    "support-mecanique": {
+        yaw: -.69, pitch: .47, radius: 3.93, part: "l’axe",
+        detail: "L’axe jaune traverse les deux oreilles de la chape. Retirez-le pour repérer les alésages alignés et les quatre fixations de la semelle.",
+    },
+    "echangeur-thermique": {
+        yaw: 1.03, pitch: .37, radius: 3.65, part: "la calandre",
+        detail: "La coupe laisse apparaître les tubes parallèles. Un fluide circule dans les tubes, l’autre dans la calandre, autour du faisceau.",
+    },
+};
+function ModelViewer({ models }) {
+    const [current, select] = (0, react_1.useState)(0);
+    const model = models[current];
+    return (0, jsx_runtime_1.jsxs)(jsx_runtime_1.Fragment, { children: [(0, jsx_runtime_1.jsx)("div", { role: "group", "aria-label": "Choix du mod\u00E8le", className: "model-tabs", children: models.map((item, i) => (0, jsx_runtime_1.jsx)("button", { type: "button", "aria-pressed": i === current, onClick: () => select(i), children: item.title }, item.slug)) }), (0, jsx_runtime_1.jsx)(Assembly, { model: model }, model.slug)] });
+}
+function Assembly({ model }) {
+    const config = views[model.slug];
+    const initial = { yaw: config.yaw, pitch: config.pitch, zoom: 1 };
+    const [view, setView] = (0, react_1.useState)(initial);
+    const [open, setOpen] = (0, react_1.useState)(false);
+    const mesh = (0, react_1.useMemo)(() => (0, geometry_1.buildMesh)(model.slug, open), [model.slug, open]);
+    const canvas = (0, react_1.useRef)(null);
+    const drag = (0, react_1.useRef)(null);
+    (0, react_1.useEffect)(() => {
+        const element = canvas.current;
+        if (!element)
+            return;
+        let frame = 0;
+        const schedule = () => {
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(() => (0, geometry_1.renderMesh)(element, mesh, view, config.radius));
+        };
+        const resize = new ResizeObserver(schedule);
+        resize.observe(element);
+        schedule();
+        return () => { resize.disconnect(); cancelAnimationFrame(frame); };
+    }, [mesh, view, config.radius]);
+    function move(dx, dy, zoom = 0) {
+        setView(prev => ({ yaw: prev.yaw + dx, pitch: prev.pitch + dy,
+            zoom: Math.min(2, Math.max(.6, prev.zoom + zoom)) }));
+    }
+    function reset() { setView(initial); setOpen(false); }
+    const actions = {
+        ArrowLeft: () => move(-.23, 0), ArrowRight: () => move(.23, 0),
+        ArrowUp: () => move(0, -.23), ArrowDown: () => move(0, .23),
+        "+": () => move(0, 0, .2), "-": () => move(0, 0, -.2), Home: reset,
+    };
+    return (0, jsx_runtime_1.jsxs)("div", { className: "model-grid", children: [(0, jsx_runtime_1.jsxs)("div", { className: "model-stage", children: [(0, jsx_runtime_1.jsx)("canvas", { tabIndex: 0, ref: canvas, role: "img", "aria-label": "Vue 3D interactive · " + model.title, "aria-describedby": "model-help model-description", onKeyDown: e => {
+                            if (e.ctrlKey || e.altKey || e.metaKey || !Object.prototype.hasOwnProperty.call(actions, e.key))
+                                return;
+                            e.preventDefault();
+                            actions[e.key]();
+                        }, onPointerDown: e => {
+                            if (e.button !== 0 || !e.isPrimary)
+                                return;
+                            e.currentTarget.setPointerCapture(e.pointerId);
+                            drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+                        }, onLostPointerCapture: () => { drag.current = null; }, onPointerMove: e => {
+                            const last = drag.current;
+                            if (last?.id !== e.pointerId)
+                                return;
+                            move((e.clientX - last.x) * .012, (e.clientY - last.y) * .012);
+                            last.x = e.clientX;
+                            last.y = e.clientY;
+                        }, children: "Le sch\u00E9ma PDF et la description sont disponibles sous la vue." }), (0, jsx_runtime_1.jsxs)("div", { className: "model-buttons", role: "group", "aria-label": "Commandes de la vue", children: [[["ArrowLeft", "←", "Tourner à gauche"], ["ArrowRight", "→", "Tourner à droite"],
+                                ["ArrowUp", "↑", "Tourner vers le haut"], ["ArrowDown", "↓", "Tourner vers le bas"],
+                                ["-", "−", "Réduire"], ["+", "+", "Agrandir"]].map(([key, icon, label]) => (0, jsx_runtime_1.jsx)("button", { type: "button", onClick: actions[key], "aria-label": label, title: label, children: icon }, key)), (0, jsx_runtime_1.jsxs)("output", { "aria-label": "Zoom", children: [Math.round(view.zoom * 100), " %"] }), (0, jsx_runtime_1.jsx)("button", { type: "button", onClick: reset, children: "R\u00E9initialiser" })] })] }), (0, jsx_runtime_1.jsxs)("section", { className: "model-notes", "aria-live": "polite", children: [(0, jsx_runtime_1.jsx)("span", { className: "resource-label", children: "D\u00E9monstration" }), (0, jsx_runtime_1.jsx)("h2", { children: model.title }), (0, jsx_runtime_1.jsx)("p", { id: "model-description", children: config.detail }), (0, jsx_runtime_1.jsxs)("button", { type: "button", onClick: () => setOpen(!open), children: [open ? "Afficher " : "Masquer ", config.part] }), (0, jsx_runtime_1.jsx)("p", { id: "model-help", children: "Glissez sur la vue ou utilisez les fl\u00E8ches. Les touches + et \u2212 r\u00E8glent le zoom." }), (0, jsx_runtime_1.jsx)(link_1.default, { className: "resource-link", href: "/projets/" + model.slug, children: "Voir le projet" }), model.drawing && (0, jsx_runtime_1.jsx)("a", { href: model.drawing, target: "_blank", rel: "noopener noreferrer", className: "resource-link", children: "Ouvrir le sch\u00E9ma PDF" })] })] });
+}
+
+},
+"components/editorial/document-index.tsx":function(module,exports,require){
+"use client";
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.DocumentIndex = DocumentIndex;
+const jsx_runtime_1 = require("react/jsx-runtime");
+const react_1 = require("react");
+const link_1 = __importDefault(require("next/link"));
+const lucide_react_1 = require("lucide-react");
+const search_1 = require("@/lib/projects/search");
+function DocumentIndex({ documents }) {
+    const [term, setTerm] = (0, react_1.useState)("");
+    const [status, setStatus] = (0, react_1.useState)("");
+    const matches = (0, search_1.searchMatcher)(term);
+    const results = documents.filter(doc => (!status || doc.status === status) &&
+        matches(doc.title + " " + doc.keywords));
+    return (0, jsx_runtime_1.jsxs)(jsx_runtime_1.Fragment, { children: [(0, jsx_runtime_1.jsxs)("div", { role: "search", className: "doc-filters", children: [(0, jsx_runtime_1.jsxs)("label", { children: ["Rechercher un document", (0, jsx_runtime_1.jsx)("input", { type: "search", value: term, maxLength: search_1.maxQueryLength, placeholder: "Titre, projet ou logiciel\u2026", onChange: event => setTerm(event.target.value) })] }), (0, jsx_runtime_1.jsxs)("label", { children: ["Type de projet", (0, jsx_runtime_1.jsxs)("select", { value: status, onChange: event => setStatus(event.target.value), children: [(0, jsx_runtime_1.jsx)("option", { value: "", children: "Tous les projets" }), Array.from(new Set(documents.map(doc => doc.status))).map(label => (0, jsx_runtime_1.jsx)("option", { children: label }, label))] })] })] }), (0, jsx_runtime_1.jsxs)("div", { className: "doc-count", children: [(0, jsx_runtime_1.jsxs)("h2", { role: "status", children: [results.length, " document", results.length > 1 ? "s" : "", " PDF"] }), (term || status) && (0, jsx_runtime_1.jsx)("button", { type: "button", onClick: () => { setTerm(""); setStatus(""); }, children: "Effacer les filtres" })] }), results.length === 0 && (0, jsx_runtime_1.jsx)("p", { children: "Aucun document trouv\u00E9. Essayez un autre mot-cl\u00E9 ou \u00E9largissez la s\u00E9lection." }), (0, jsx_runtime_1.jsx)("ul", { className: "doc-list", children: results.map(doc => (0, jsx_runtime_1.jsxs)("li", { children: [(0, jsx_runtime_1.jsx)(lucide_react_1.FileText, { size: 26, "aria-hidden": "true" }), (0, jsx_runtime_1.jsxs)("div", { children: [(0, jsx_runtime_1.jsx)("span", { className: "resource-label", children: doc.status }), (0, jsx_runtime_1.jsx)("h3", { children: doc.title }), (0, jsx_runtime_1.jsx)(link_1.default, { className: "resource-link", href: "/projets/" + doc.slug, children: doc.project })] }), (0, jsx_runtime_1.jsxs)("a", { className: "pdf-open", href: doc.url, "aria-label": "Ouvrir le PDF · " + doc.title, target: "_blank", rel: "noopener noreferrer", children: ["Ouvrir le PDF ", (0, jsx_runtime_1.jsx)(lucide_react_1.ArrowUpRight, { size: 17, "aria-hidden": "true" })] })] }, doc.url)) })] });
+}
+
+},
+"lib/projects/geometry.ts":function(module,exports,require){
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.modelSlugs = void 0;
+exports.buildMesh = buildMesh;
+exports.renderMesh = renderMesh;
+// Dimensions relatives, propres aux démonstrations. Aucun fichier CAO nécessaire.
+exports.modelSlugs = ["reducteur-a-engrenages", "support-mecanique", "echangeur-thermique"];
+const blue = [71, 142, 215], silver = [168, 192, 218];
+const gold = [242, 164, 49], steel = [65, 90, 126];
+const tau = Math.PI * 2;
+function buildMesh(model, open) {
+    const faces = [];
+    function quad(color, ...corners) {
+        faces.push({ corners, color });
+    }
+    function block(x, y, z, w, h, depth, color) {
+        const edge = (i, d) => [x + (i === 1 || i === 2 ? w : -w) / 2,
+            y + (i >= 2 ? h : -h) / 2, z + d * depth / 2];
+        for (let i = 0; i < 4; i++) {
+            const j = (i + 1) % 4;
+            quad(color, edge(i, -1), edge(j, -1), edge(j, 1), edge(i, 1));
+        }
+        for (const d of [-1, 1])
+            quad(color, edge(0, d), edge(1, d), edge(2, d), edge(3, d));
+    }
+    // Extrusion d’un contour polaire, avec alésage coaxial facultatif.
+    function ring(x, y, z, outer, bore, depth, color, teeth = 0, phase = 0, sweep = tau, sides = 64) {
+        const count = teeth ? 4 * teeth : sides;
+        const edge = (i, inner, side) => {
+            const step = i % 4;
+            const angle = phase + sweep * (teeth ?
+                (Math.floor(i / 4) + [-.32, -.16, .16, .32][step]) / teeth : i / count);
+            const r = inner ? bore : outer + (teeth ? (step === 1 || step === 2 ? .145 : -.19) : 0);
+            return [x + r * Math.cos(angle), y + r * Math.sin(angle), z + side * depth / 2];
+        };
+        for (let i = 0; i < count; i++) {
+            for (const d of [-1, 1]) {
+                quad(color, edge(i, true, d), edge(i, false, d), edge(i + 1, false, d), edge(i + 1, true, d));
+            }
+            for (const inner of bore ? [true, false] : [false]) {
+                quad(color, edge(i, inner, -1), edge(i + 1, inner, -1), edge(i + 1, inner, 1), edge(i, inner, 1));
+            }
+        }
+        if (sweep < tau)
+            for (const i of [0, count]) {
+                quad(color, edge(i, true, -1), edge(i, false, -1), edge(i, false, 1), edge(i, true, 1));
+            }
+    }
+    if (model === "reducteur-a-engrenages") {
+        function gear(x, teeth, color, phase) {
+            const r = teeth * .075;
+            ring(x, 0, 0, r, r * .72, .88, color, teeth, phase);
+            ring(x, 0, 0, r * .72, .36, .55, color);
+            ring(x, 0, 0, .61, .36, 1.18, silver);
+            ring(x, 0, 0, .48, .36, 1.26, steel);
+            if (!open) {
+                ring(x, 0, 0, .354, 0, 3.3, silver);
+                ring(x, 0, 0, .13, 0, 3.31, steel);
+            }
+        }
+        gear(-2.4, 16, gold, 0);
+        gear(1.2, 32, blue, Math.PI / 32);
+    }
+    else if (model === "support-mecanique") {
+        block(0, -1.57, 0, 5.1, .45, 3.95, silver);
+        for (const z of [-1.02, 1.02]) {
+            block(0, -.43, z, 2.4, 1.84, .56, blue);
+            ring(0, 1, z, 1.2, .51, .56, blue);
+            ring(0, 1, z, .74, .49, .65, silver);
+        }
+        if (!open) {
+            ring(0, 1, 0, .48, 0, 3.36, gold);
+            ring(0, 1, 1.67, .67, 0, .2, gold);
+            ring(0, 1, -1.49, .58, .48, .1, steel);
+        }
+        // Fixations verticales de la semelle.
+        const start = faces.length;
+        for (const x of [-1.91, 1.91])
+            for (const z of [-1.36, 1.36]) {
+                ring(x, z, -1.3, .35, 0, .095, steel);
+                ring(x, z, -1.15, .275, 0, .21, silver, 0, 0, tau, 6);
+            }
+        for (const face of faces.slice(start))
+            for (const p of face.corners)
+                [p[1], p[2]] = [p[2], p[1]];
+    }
+    else {
+        if (!open)
+            ring(0, 0, 0, 1.54, 1.4, 5.3, blue, 0, Math.PI * 1.08, Math.PI * 1.22);
+        for (const sign of [-1, 1]) {
+            ring(0, 0, sign * 2.61, 1.74, 1.28, .27, silver);
+            ring(0, 0, sign * 2.4, 1.56, 1.28, .13, steel);
+            for (let i = 0; i < 12; i++) {
+                const a = tau * i / 12;
+                ring(1.52 * Math.cos(a), 1.52 * Math.sin(a), sign * 2.76, .102, 0, .12, steel, 0, 0, tau, 6);
+            }
+        }
+        for (let j = -2; j <= 2; j++)
+            for (let i = -2; i <= 2; i++) {
+                if (Math.abs(i + j) <= 2)
+                    ring((i + .5 * j) * .5, j * .433, 0, .196, .134, 5.66, gold, 0, 0, tau, 20);
+            }
+    }
+    return faces;
+}
+// La profondeur par pixel garde les pièces cachées derrière les surfaces visibles,
+// même sur un appareil sans accélération WebGL.
+function renderMesh(canvas, faces, view, radius) {
+    const ctx = canvas.getContext("2d");
+    if (!ctx || !canvas.clientWidth || !canvas.clientHeight)
+        return;
+    const ratio = Math.min(2, 1400 / canvas.clientWidth, 900 / canvas.clientHeight);
+    const w = Math.round(canvas.clientWidth * ratio), h = Math.round(canvas.clientHeight * ratio);
+    if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+    }
+    const image = ctx.createImageData(w, h);
+    const depth = new Float32Array(w * h).fill(-Infinity);
+    const scale = Math.min(w, h * 1.24) * .435 * view.zoom / radius;
+    const cy = Math.cos(view.yaw), sy = Math.sin(view.yaw);
+    const cp = Math.cos(view.pitch), sp = Math.sin(view.pitch);
+    function rotate([x, y, z]) {
+        const t = z * cy - x * sy;
+        return [x * cy + z * sy, y * cp - t * sp, t * cp + y * sp];
+    }
+    function project([x, y, z]) {
+        return [w / 2 + x * scale, h / 2 - y * scale, z];
+    }
+    function triangle(a, b, c, color) {
+        const u = b[0] - a[0], v = b[1] - a[1], s = c[0] - a[0], t = c[1] - a[1];
+        const det = u * t - v * s;
+        if (Math.abs(det) < .00001)
+            return;
+        const xmin = Math.max(0, Math.floor(Math.min(a[0], b[0], c[0])));
+        const xmax = Math.min(w - 1, Math.ceil(Math.max(a[0], b[0], c[0])));
+        const ymin = Math.max(0, Math.floor(Math.min(a[1], b[1], c[1])));
+        const ymax = Math.min(h - 1, Math.ceil(Math.max(a[1], b[1], c[1])));
+        for (let y = ymin; y <= ymax; y++) {
+            let f = ((xmin - a[0]) * t - (y - a[1]) * s) / det;
+            let g = ((y - a[1]) * u - (xmin - a[0]) * v) / det;
+            for (let x = xmin; x <= xmax; x++, f += t / det, g -= v / det) {
+                if (f < -.00001 || g < -.00001 || f + g > 1.00001)
+                    continue;
+                const index = x + y * w, z = a[2] + f * (b[2] - a[2]) + g * (c[2] - a[2]);
+                if (z < depth[index])
+                    continue;
+                depth[index] = z;
+                const pixel = index * 4;
+                image.data[pixel] = color[0];
+                image.data[pixel + 1] = color[1];
+                image.data[pixel + 2] = color[2];
+                image.data[pixel + 3] = 255;
+            }
+        }
+    }
+    for (const face of faces) {
+        const corners = face.corners.map(rotate);
+        const [a, b, c] = corners;
+        const u = b.map((p, i) => p - a[i]), v = c.map((p, i) => p - a[i]);
+        const nx = u[1] * v[2] - u[2] * v[1], ny = u[2] * v[0] - u[0] * v[2], nz = u[0] * v[1] - u[1] * v[0];
+        const len = Math.hypot(nx, ny, nz);
+        if (!len || !nz)
+            continue;
+        const light = Math.sign(nz) * (-.42 * nx + .68 * ny + .6 * nz) / len;
+        const sheen = 46 * Math.pow(Math.max(0, Math.sign(nz) * (-.23 * nx + .38 * ny + .895 * nz) / len), 20);
+        const color = face.color.map(channel => channel * (.48 + .61 * Math.max(0, light)) + sheen);
+        const [p, q, r, s] = corners.map(project);
+        triangle(p, q, r, color);
+        triangle(p, r, s, color);
+    }
+    ctx.putImageData(image, 0, 0);
+}
+
+},
+"app/parcours/parcours.module.css":function(module,exports,require){
 module.exports={"grid":"parcours_grid","sidebar":"parcours_sidebar","panel":"parcours_panel","sidebarHeading":"parcours_sidebarHeading","meta":"parcours_meta","heading":"parcours_heading","year":"parcours_year","source":"parcours_source","table":"parcours_table","note":"parcours_note","pfe":"parcours_pfe"}
 },
 "components/editorial/editorial.module.css":function(module,exports,require){
@@ -361,50 +646,25 @@ function ContactPage() {
 },
 "app/cv/page.tsx":function(module,exports,require){
 "use strict";
-
-Object.defineProperty(exports, "__esModule", {
-  value: true
-});
-exports.default = CvPage;
-exports.metadata = void 0;
-var _lucideReact = require("lucide-react");
-var _pageFrame = require("@/components/editorial/page-frame");
-var _publicProfile = require("@/lib/public-profile");
-var _jsxRuntime = require("react/jsx-runtime");
-const styles = require("@/components/editorial/editorial.module.css");
-const metadata = exports.metadata = {
-  title: "Curriculum vitae"
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
 };
-function CvPage() {
-  return /*#__PURE__*/(0, _jsxRuntime.jsx)(_pageFrame.PageFrame, {
-    section: "Curriculum vitae",
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.metadata = void 0;
+exports.default = CvPage;
+const jsx_runtime_1 = require("react/jsx-runtime");
+const lucide_react_1 = require("lucide-react");
+const link_1 = __importDefault(require("next/link"));
+const page_frame_1 = require("@/components/editorial/page-frame");
+const public_profile_1 = require("@/lib/public-profile");
+const editorial_module_css_1 = __importDefault(require("@/components/editorial/editorial.module.css"));
+exports.metadata = {
     title: "Curriculum vitae",
-    description: _publicProfile.publicProfile.name + " · " + _publicProfile.publicProfile.title,
-    children: /*#__PURE__*/(0, _jsxRuntime.jsxs)("div", {
-      className: styles.grid,
-      children: [/*#__PURE__*/(0, _jsxRuntime.jsxs)("section", {
-        className: styles.panel,
-        children: [/*#__PURE__*/(0, _jsxRuntime.jsx)("h2", {
-          children: "Formation en cours"
-        }), /*#__PURE__*/(0, _jsxRuntime.jsx)(_pageFrame.FactList, {
-          facts: [["Diplôme", _publicProfile.publicProfile.degree], ["Spécialité", _publicProfile.publicProfile.specialty], ["Établissement", _publicProfile.publicProfile.university], ["Département", _publicProfile.publicProfile.department]]
-        })]
-      }), /*#__PURE__*/(0, _jsxRuntime.jsxs)("aside", {
-        className: styles.aside,
-        children: [/*#__PURE__*/(0, _jsxRuntime.jsx)(_lucideReact.FileText, {
-          size: 28,
-          "aria-hidden": "true"
-        }), /*#__PURE__*/(0, _jsxRuntime.jsx)("h2", {
-          children: "Version PDF"
-        }), /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
-          children: "Aucun CV PDF n\u2019a encore \xE9t\xE9 publi\xE9. Le parcours acad\xE9mique permet de consulter le contenu de la formation."
-        }), /*#__PURE__*/(0, _jsxRuntime.jsx)(_pageFrame.PaperLink, {
-          href: "/parcours",
-          children: "Voir le parcours"
-        })]
-      })]
-    })
-  });
+    description: "Consulter et télécharger le CV de Zennoun Akram Mouiz, étudiant en génie mécanique à Annaba.",
+};
+const pdf = "/mechanical-systems-and-structures-design/cssm/cv/CV-Zennoun-Akram-Mouiz.pdf";
+function CvPage() {
+    return (0, jsx_runtime_1.jsx)(page_frame_1.PageFrame, { section: "Curriculum vitae", title: "Curriculum vitae", description: public_profile_1.publicProfile.name + " · " + public_profile_1.publicProfile.title, children: (0, jsx_runtime_1.jsxs)("div", { className: editorial_module_css_1.default.grid + " cv-layout", children: [(0, jsx_runtime_1.jsxs)("aside", { className: editorial_module_css_1.default.aside, children: [(0, jsx_runtime_1.jsx)(lucide_react_1.FileText, { size: 28, "aria-hidden": "true" }), (0, jsx_runtime_1.jsx)("h2", { children: "CV en fran\u00E7ais" }), (0, jsx_runtime_1.jsx)("p", { children: "Formation, outils et projet de conception m\u00E9canique sur une page A4." }), (0, jsx_runtime_1.jsxs)("div", { className: editorial_module_css_1.default.actions, children: [(0, jsx_runtime_1.jsx)("a", { className: editorial_module_css_1.default.button, href: pdf, download: "CV-Zennoun-Akram-Mouiz.pdf", children: "T\u00E9l\u00E9charger le CV (PDF)" }), (0, jsx_runtime_1.jsxs)("a", { className: editorial_module_css_1.default.secondary, href: pdf, target: "_blank", rel: "noopener noreferrer", children: ["Ouvrir le PDF ", (0, jsx_runtime_1.jsx)(lucide_react_1.ArrowUpRight, { size: 17, "aria-hidden": "true" })] })] })] }), (0, jsx_runtime_1.jsxs)("div", { children: [(0, jsx_runtime_1.jsxs)("section", { className: editorial_module_css_1.default.panel, children: [(0, jsx_runtime_1.jsx)("h2", { children: "Formation en cours" }), (0, jsx_runtime_1.jsx)(page_frame_1.FactList, { facts: [["Diplôme", public_profile_1.publicProfile.degree], ["Spécialité", public_profile_1.publicProfile.specialty], ["Établissement", public_profile_1.publicProfile.university], ["Département", public_profile_1.publicProfile.department]] }), (0, jsx_runtime_1.jsx)(link_1.default, { className: "resource-link", href: "/parcours", children: "Parcours acad\u00E9mique" })] }), (0, jsx_runtime_1.jsxs)("section", { className: editorial_module_css_1.default.panel, children: [(0, jsx_runtime_1.jsx)("h2", { children: "Soufflante centrifuge CB300" }), (0, jsx_runtime_1.jsx)("p", { children: "Conception sous SOLIDWORKS, cotation GPS et \u00E9tude des \u00E9coulements. Comparaison de 43 cas en deux dimensions avec Python et MATLAB. La validation du calcul 3D reste en cours." }), (0, jsx_runtime_1.jsxs)("div", { className: editorial_module_css_1.default.actions, children: [(0, jsx_runtime_1.jsx)(link_1.default, { className: "resource-link", href: "/projets/soufflante-centrifuge-cb300", children: "Consulter l\u2019\u00E9tude" }), (0, jsx_runtime_1.jsx)(link_1.default, { className: "resource-link", href: "/contact", children: "Me contacter" })] })] })] })] }) });
 }
 
 },
@@ -448,31 +708,25 @@ function DashboardPage() {
 },
 "app/documents/page.tsx":function(module,exports,require){
 "use strict";
-
-Object.defineProperty(exports, "__esModule", {
-  value: true
-});
-exports.default = DocumentsPage;
+Object.defineProperty(exports, "__esModule", { value: true });
 exports.metadata = void 0;
-var _lucideReact = require("lucide-react");
-var _pageFrame = require("@/components/editorial/page-frame");
-var _jsxRuntime = require("react/jsx-runtime");
-const metadata = exports.metadata = {
-  title: "Documents publics"
+exports.default = DocumentsPage;
+const jsx_runtime_1 = require("react/jsx-runtime");
+const page_frame_1 = require("@/components/editorial/page-frame");
+const document_index_1 = require("@/components/editorial/document-index");
+const catalog_1 = require("@/lib/projects/catalog");
+exports.metadata = {
+    title: "Documents publics",
+    description: "Rechercher les plans et schémas des projets, ouvrir les PDF et retrouver chaque dossier technique.",
 };
 function DocumentsPage() {
-  return /*#__PURE__*/(0, _jsxRuntime.jsx)(_pageFrame.PageFrame, {
-    section: "Documents",
-    title: "Documents publics",
-    description: "Rapports, notes de calcul et documents techniques s\xE9lectionn\xE9s pour la consultation publique.",
-    children: /*#__PURE__*/(0, _jsxRuntime.jsx)(_pageFrame.EmptyShelf, {
-      symbol: /*#__PURE__*/(0, _jsxRuntime.jsx)(_lucideReact.Files, {}),
-      title: "Pi\xE8ces jointes des projets",
-      href: "/projets",
-      action: "Choisir un projet",
-      children: "Les dessins, rapports et notes de calcul se trouvent dans l\u2019\xE9tape correspondante de chaque dossier."
-    })
-  });
+    const documents = (0, catalog_1.listPublicProjects)().flatMap(project => project.files.flatMap(file => file.publicUrl && /\.pdf$/i.test(new URL(file.publicUrl).pathname) ? [{
+            url: file.publicUrl, title: file.title.replace(/\s*\(PDF\)$/i, ""),
+            project: project.title, slug: project.slug, keywords: (0, catalog_1.projectSearchText)(project),
+            status: project.demo ? "Démonstration" : project.progress === "proposé" ? "Sujet proposé" :
+                project.progress === "terminé" ? "Étude terminée" : "Étude en cours",
+        }] : []));
+    return (0, jsx_runtime_1.jsx)(page_frame_1.PageFrame, { section: "Documents", title: "Documents publics", description: "Retrouvez les plans cot\u00E9s et les sch\u00E9mas de principe. Chaque PDF s\u2019ouvre dans un nouvel onglet, \u00E0 c\u00F4t\u00E9 de son dossier technique.", children: (0, jsx_runtime_1.jsx)(document_index_1.DocumentIndex, { documents: documents }) });
 }
 
 },
@@ -536,31 +790,25 @@ function MethodologyPage() {
 },
 "app/modeles-3d/page.tsx":function(module,exports,require){
 "use strict";
-
-Object.defineProperty(exports, "__esModule", {
-  value: true
-});
-exports.default = ModelsPage;
+Object.defineProperty(exports, "__esModule", { value: true });
 exports.metadata = void 0;
-var _lucideReact = require("lucide-react");
-var _pageFrame = require("@/components/editorial/page-frame");
-var _jsxRuntime = require("react/jsx-runtime");
-const metadata = exports.metadata = {
-  title: "Modèles 3D"
+exports.default = ModelsPage;
+const jsx_runtime_1 = require("react/jsx-runtime");
+const page_frame_1 = require("@/components/editorial/page-frame");
+const model_viewer_1 = require("@/components/editorial/model-viewer");
+const catalog_1 = require("@/lib/projects/catalog");
+const geometry_1 = require("@/lib/projects/geometry");
+exports.metadata = {
+    title: "Modèles 3D",
+    description: "Explorer en 3D un réducteur à engrenages, une chape et un échangeur tubulaire avec leur schéma de principe.",
 };
 function ModelsPage() {
-  return /*#__PURE__*/(0, _jsxRuntime.jsx)(_pageFrame.PageFrame, {
-    section: "Mod\xE8les 3D",
-    title: "Mod\xE8les 3D",
-    description: "La collection publique des pi\xE8ces et assemblages associ\xE9s aux projets de conception.",
-    children: /*#__PURE__*/(0, _jsxRuntime.jsx)(_pageFrame.EmptyShelf, {
-      symbol: /*#__PURE__*/(0, _jsxRuntime.jsx)(_lucideReact.Box, {}),
-      title: "Fichiers de conception",
-      href: "/projets",
-      action: "Choisir un projet",
-      children: "Retrouvez les mod\xE8les STEP et les fichiers CAO publi\xE9s dans l\u2019\xE9tape de conception de chaque dossier."
-    })
-  });
+    const projects = (0, catalog_1.listPublicProjects)();
+    const models = geometry_1.modelSlugs.flatMap(slug => {
+        const project = projects.find(p => p.slug === slug && p.demo);
+        return project ? [{ slug, title: project.title, drawing: project.files.find(f => f.id === project.coverDocumentId)?.publicUrl }] : [];
+    });
+    return (0, jsx_runtime_1.jsx)(page_frame_1.PageFrame, { section: "Mod\u00E8les 3D", title: "Mod\u00E8les 3D", description: "Faites pivoter les assemblages pour comprendre le r\u00F4le de chaque pi\u00E8ce. Ces vues p\u00E9dagogiques sont simplifi\u00E9es et sans \u00E9chelle.", children: models.length ? (0, jsx_runtime_1.jsx)(model_viewer_1.ModelViewer, { models: models }) : (0, jsx_runtime_1.jsx)("p", { children: "Aucune d\u00E9monstration disponible." }) });
 }
 
 },
@@ -769,123 +1017,33 @@ function SemesterBrowser() {
 },
 "app/projets/page.tsx":function(module,exports,require){
 "use strict";
-
-Object.defineProperty(exports, "__esModule", {
-  value: true
-});
-exports.default = ProjectsPage;
-exports.metadata = void 0;
-var _link = _interopRequireDefault(require("next/link"));
-var _lucideReact = require("lucide-react");
-var _projectCard = require("@/components/projects/project-card");
-var _catalog = require("@/lib/projects/catalog");
-var _domains = require("@/lib/projects/domains");
-var _search = require("@/lib/projects/search");
-var _jsxRuntime = require("react/jsx-runtime");
-function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
-const styles = require("@/components/projects/projects.module.css");
-const metadata = exports.metadata = {
-  title: "Projets",
-  description: "Parcourir les dossiers de conception mécanique, de calcul des structures et de thermique du portfolio CSSM."
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
 };
-async function ProjectsPage({
-  searchParams
-}) {
-  const {
-    query,
-    domain,
-    valid
-  } = (0, _search.readProjectSearch)(await searchParams);
-  const projects = valid ? (0, _catalog.filterProjects)((0, _catalog.listPublicProjects)(), query, domain) : [];
-  const ordered = [
-    ...projects.filter(p => !p.demo && p.progress !== "proposé"),
-    ...projects.filter(p => p.progress === "proposé"),
-    ...projects.filter(p => p.demo && p.progress !== "proposé"),
-  ];
-  return /*#__PURE__*/(0, _jsxRuntime.jsxs)("main", {
-    className: styles.page,
-    children: [/*#__PURE__*/(0, _jsxRuntime.jsxs)("header", {
-      className: styles.intro,
-      children: [/*#__PURE__*/(0, _jsxRuntime.jsx)("span", {
-        className: styles.eyebrow,
-        children: "Portfolio technique"
-      }), /*#__PURE__*/(0, _jsxRuntime.jsx)("h1", {
-        children: "Projets d\u2019ing\xE9nierie"
-      }), /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
-        children: "Découvrez la soufflante CB300, les études de démonstration et les sujets proposés en conception mécanique, simulation et programmation scientifique."
-      }), /*#__PURE__*/(0, _jsxRuntime.jsx)(_link.default, {
-        className: styles.methodLink,
-        href: "/methodologie",
-        children: "Consulter la m\xE9thodologie des projets"
-      })]
-    }), /*#__PURE__*/(0, _jsxRuntime.jsxs)("form", {
-      className: styles.searchBar,
-      role: "search",
-      action: urlFor("/projets"),
-      children: [/*#__PURE__*/(0, _jsxRuntime.jsxs)("label", {
-        children: [/*#__PURE__*/(0, _jsxRuntime.jsx)("span", {
-          children: "Rechercher un projet"
-        }), /*#__PURE__*/(0, _jsxRuntime.jsxs)("span", {
-          className: styles.searchInput,
-          children: [/*#__PURE__*/(0, _jsxRuntime.jsx)(_lucideReact.Search, {
-            "aria-hidden": true,
-            size: 18
-          }), /*#__PURE__*/(0, _jsxRuntime.jsx)("input", {
-            name: "q",
-            type: "search",
-            placeholder: "Titre, mot-cl\xE9, comp\xE9tence\u2026",
-            defaultValue: query,
-            maxLength: _search.maxQueryLength
-          })]
-        })]
-      }), /*#__PURE__*/(0, _jsxRuntime.jsxs)("label", {
-        children: [/*#__PURE__*/(0, _jsxRuntime.jsx)("span", {
-          children: "Domaine scientifique"
-        }), /*#__PURE__*/(0, _jsxRuntime.jsxs)("select", {
-          name: "domaine",
-          defaultValue: domain,
-          children: [/*#__PURE__*/(0, _jsxRuntime.jsx)("option", {
-            value: "",
-            children: "Tous les domaines"
-          }), Object.entries(_domains.domains).map(([key, title]) => /*#__PURE__*/(0, _jsxRuntime.jsx)("option", {
-            value: key,
-            children: title
-          }, key))]
-        })]
-      }), /*#__PURE__*/(0, _jsxRuntime.jsx)("button", {
-        type: "submit",
-        className: styles.primary,
-        children: "Rechercher"
-      })]
-    }), /*#__PURE__*/(0, _jsxRuntime.jsxs)("div", {
-      className: styles.count,
-      children: [/*#__PURE__*/(0, _jsxRuntime.jsxs)("h2", {
-        children: [projects.length, " ", projects.length > 1 ? "projets" : "projet"]
-      }), (!valid || query || domain) && /*#__PURE__*/(0, _jsxRuntime.jsx)(_link.default, {
-        href: "/projets",
-        children: "Effacer les filtres"
-      })]
-    }), projects.length ? /*#__PURE__*/(0, _jsxRuntime.jsx)("div", {
-      className: styles.grid,
-      children: ordered.map(project => /*#__PURE__*/(0, _jsxRuntime.jsx)(_projectCard.ProjectCard, {
-        project: project
-      }, project.id))
-    }) : /*#__PURE__*/(0, _jsxRuntime.jsxs)("div", {
-      className: styles.empty,
-      children: [/*#__PURE__*/(0, _jsxRuntime.jsx)(_lucideReact.FilterX, {
-        size: 32,
-        "aria-hidden": true
-      }), /*#__PURE__*/(0, _jsxRuntime.jsx)("h3", {
-        children: "Aucun projet pour cette recherche"
-      }), /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
-        children: "Essayez un autre mot-cl\xE9 ou consultez les autres domaines."
-      }), /*#__PURE__*/(0, _jsxRuntime.jsx)(_link.default, {
-        className: styles.textLink,
-        href: "/projets",
-        children: "Afficher tous les projets"
-      })]
-    })]
-  });
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.metadata = void 0;
+exports.default = ProjectsPage;
+const jsx_runtime_1 = require("react/jsx-runtime");
+const link_1 = __importDefault(require("next/link"));
+const lucide_react_1 = require("lucide-react");
+const project_card_1 = require("@/components/projects/project-card");
+const projects_module_css_1 = __importDefault(require("@/components/projects/projects.module.css"));
+const catalog_1 = require("@/lib/projects/catalog");
+const domains_1 = require("@/lib/projects/domains");
+const search_1 = require("@/lib/projects/search");
+exports.metadata = {
+    title: "Projets",
+    description: "Parcourir les dossiers de conception mécanique, de calcul des structures et de thermique du portfolio CSSM.",
+};
+async function ProjectsPage({ searchParams }) {
+    const { query, domain, valid } = (0, search_1.readProjectSearch)(await searchParams);
+    const projects = valid ? (0, catalog_1.filterProjects)((0, catalog_1.listPublicProjects)(), query, domain) : [];
+    const ordered = [
+        ...projects.filter(p => !p.demo && p.progress !== "proposé"),
+        ...projects.filter(p => p.progress === "proposé"),
+        ...projects.filter(p => p.demo && p.progress !== "proposé"),
+    ];
+    return (0, jsx_runtime_1.jsxs)("main", { className: projects_module_css_1.default.page, children: [(0, jsx_runtime_1.jsxs)("header", { className: projects_module_css_1.default.intro, children: [(0, jsx_runtime_1.jsx)("span", { className: projects_module_css_1.default.eyebrow, children: "Portfolio technique" }), (0, jsx_runtime_1.jsx)("h1", { children: "Projets d\u2019ing\u00E9nierie" }), (0, jsx_runtime_1.jsx)("p", { children: "D\u00E9couvrez la soufflante CB300, les \u00E9tudes de d\u00E9monstration et les sujets propos\u00E9s en conception m\u00E9canique, simulation et programmation scientifique." }), (0, jsx_runtime_1.jsx)(link_1.default, { className: projects_module_css_1.default.methodLink, href: "/methodologie", children: "Consulter la m\u00E9thodologie des projets" })] }), (0, jsx_runtime_1.jsxs)("form", { className: projects_module_css_1.default.searchBar, role: "search", action: "/mechanical-systems-and-structures-design/cssm/projets/", children: [(0, jsx_runtime_1.jsxs)("label", { children: [(0, jsx_runtime_1.jsx)("span", { children: "Rechercher un projet" }), (0, jsx_runtime_1.jsxs)("span", { className: projects_module_css_1.default.searchInput, children: [(0, jsx_runtime_1.jsx)(lucide_react_1.Search, { "aria-hidden": true, size: 18 }), (0, jsx_runtime_1.jsx)("input", { name: "q", type: "search", placeholder: "Titre, logiciel, comp\u00E9tence\u2026", defaultValue: query, maxLength: search_1.maxQueryLength })] })] }), (0, jsx_runtime_1.jsxs)("label", { children: [(0, jsx_runtime_1.jsx)("span", { children: "Domaine scientifique" }), (0, jsx_runtime_1.jsxs)("select", { name: "domaine", defaultValue: domain, children: [(0, jsx_runtime_1.jsx)("option", { value: "", children: "Tous les domaines" }), Object.entries(domains_1.domains).map(([key, title]) => (0, jsx_runtime_1.jsx)("option", { value: key, children: title }, key))] })] }), (0, jsx_runtime_1.jsx)("button", { type: "submit", className: projects_module_css_1.default.primary, children: "Rechercher" })] }), (0, jsx_runtime_1.jsxs)("div", { className: projects_module_css_1.default.count, children: [(0, jsx_runtime_1.jsxs)("h2", { children: [projects.length, " ", projects.length > 1 ? "projets" : "projet"] }), (!valid || query || domain) && (0, jsx_runtime_1.jsx)(link_1.default, { href: "/projets", children: "Effacer les filtres" })] }), projects.length ? (0, jsx_runtime_1.jsx)("div", { className: projects_module_css_1.default.grid, children: ordered.map((project) => (0, jsx_runtime_1.jsx)(project_card_1.ProjectCard, { project: project }, project.id)) }) : (0, jsx_runtime_1.jsxs)("div", { className: projects_module_css_1.default.empty, children: [(0, jsx_runtime_1.jsx)(lucide_react_1.FilterX, { size: 32, "aria-hidden": true }), (0, jsx_runtime_1.jsx)("h3", { children: "Aucun projet pour cette recherche" }), (0, jsx_runtime_1.jsx)("p", { children: "Essayez un autre mot-cl\u00E9 ou consultez les autres domaines." }), (0, jsx_runtime_1.jsx)(link_1.default, { className: projects_module_css_1.default.textLink, href: "/projets", children: "Afficher tous les projets" })] })] });
 }
 
 },
@@ -1990,62 +2148,21 @@ function EmptyShelf({
 },
 "components/projects/project-card.tsx":function(module,exports,require){
 "use strict";
-
-Object.defineProperty(exports, "__esModule", {
-  value: true
-});
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
 exports.ProjectCard = ProjectCard;
-var _image = _interopRequireDefault(require("next/image"));
-var _link = _interopRequireDefault(require("next/link"));
-var _lucideReact = require("lucide-react");
-var _jsxRuntime = require("react/jsx-runtime");
-function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
-const styles = require("./projects.module.css");
-function ProjectCard({
-  project
-}) {
-  var _view$src, _view$alt;
-  const Icon = project.categories[0] === "thermique" ? _lucideReact.Waves : project.categories[0] === "structures" ? _lucideReact.Workflow : _lucideReact.Box;
-  const view = project.conceptView;
-  return /*#__PURE__*/(0, _jsxRuntime.jsx)("article", {
-    className: styles.card,
-    children: /*#__PURE__*/(0, _jsxRuntime.jsxs)(_link.default, {
-      href: `/projets/${project.slug}`,
-      className: styles.cardLink,
-      children: [/*#__PURE__*/(0, _jsxRuntime.jsx)("div", {
-        className: styles.cardFigure,
-        children: /*#__PURE__*/(0, _jsxRuntime.jsx)(_image.default, {
-          src: (_view$src = view === null || view === void 0 ? void 0 : view.src) !== null && _view$src !== void 0 ? _view$src : project.cover,
-          alt: (_view$alt = view === null || view === void 0 ? void 0 : view.alt) !== null && _view$alt !== void 0 ? _view$alt : project.coverAlt,
-          width: view ? 1086 : 960,
-          height: view ? 482 : 587,
-          sizes: "(max-width: 730px) 95vw, (max-width: 960px) 48vw, 410px"
-        })
-      }), /*#__PURE__*/(0, _jsxRuntime.jsxs)("div", {
-        className: styles.cardBody,
-        children: [/*#__PURE__*/(0, _jsxRuntime.jsxs)("div", {
-          className: styles.cardMeta,
-          children: [/*#__PURE__*/(0, _jsxRuntime.jsxs)("span", {
-            className: styles.field,
-            children: [/*#__PURE__*/(0, _jsxRuntime.jsx)(Icon, {
-              size: 16,
-              "aria-hidden": true
-            }), project.field]
-          }), project.progress === "proposé" ? /*#__PURE__*/(0, _jsxRuntime.jsx)("span", {
-            className: styles.demo,
-            children: "Projet propos\xE9"
-          }) : /*#__PURE__*/(0, _jsxRuntime.jsx)("span", {
-            className: styles.demo,
-            children: project.demo ? "Démonstration" : project.progress === "terminé" ? "Projet terminé" : "Étude en cours"
-          })]
-        }), /*#__PURE__*/(0, _jsxRuntime.jsx)("h3", {
-          children: project.title
-        }), /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
-          children: project.summary
-        })]
-      })]
-    })
-  });
+const jsx_runtime_1 = require("react/jsx-runtime");
+const image_1 = __importDefault(require("next/image"));
+const link_1 = __importDefault(require("next/link"));
+const lucide_react_1 = require("lucide-react");
+const projects_module_css_1 = __importDefault(require("./projects.module.css"));
+function ProjectCard({ project }) {
+    const Icon = project.categories[0] === "thermique" ? lucide_react_1.Waves :
+        project.categories[0] === "structures" ? lucide_react_1.Workflow : lucide_react_1.Box;
+    const view = project.conceptView;
+    return ((0, jsx_runtime_1.jsx)("article", { className: projects_module_css_1.default.card, children: (0, jsx_runtime_1.jsxs)(link_1.default, { href: `/projets/${project.slug}`, className: projects_module_css_1.default.cardLink, children: [(0, jsx_runtime_1.jsx)("div", { className: projects_module_css_1.default.cardFigure, children: (0, jsx_runtime_1.jsx)(image_1.default, { src: view?.src ?? project.cover, alt: view?.alt ?? project.coverAlt, width: view ? 1086 : 960, height: view ? 482 : 587, sizes: "(max-width: 730px) 95vw, (max-width: 960px) 48vw, 410px" }) }), (0, jsx_runtime_1.jsxs)("div", { className: projects_module_css_1.default.cardBody, children: [(0, jsx_runtime_1.jsxs)("div", { className: projects_module_css_1.default.cardMeta, children: [(0, jsx_runtime_1.jsxs)("span", { className: projects_module_css_1.default.field, children: [(0, jsx_runtime_1.jsx)(Icon, { size: 16, "aria-hidden": true }), project.field] }), project.progress === "proposé" ? (0, jsx_runtime_1.jsx)("span", { className: projects_module_css_1.default.demo, children: "Projet propos\u00E9" }) : (0, jsx_runtime_1.jsx)("span", { className: projects_module_css_1.default.demo, children: project.demo ? "Démonstration" : project.progress === "terminé" ? "Projet terminé" : "Étude en cours" })] }), (0, jsx_runtime_1.jsx)("h3", { children: project.title }), (0, jsx_runtime_1.jsx)("p", { children: project.summary }), (0, jsx_runtime_1.jsx)("ul", { className: "project-tools", "aria-label": "Outils du dossier", children: project.tools.map(tool => (0, jsx_runtime_1.jsx)("li", { children: tool }, tool)) })] })] }) }));
 }
 
 },
@@ -3510,97 +3627,82 @@ module.exports=[
 },
 "lib/projects/catalog.ts":function(module,exports,require){
 "use strict";
-
-Object.defineProperty(exports, "__esModule", {
-  value: true
-});
-exports.filterProjects = filterProjects;
-exports.getPublicProject = getPublicProject;
-exports.listPublicProjects = listPublicProjects;
+Object.defineProperty(exports, "__esModule", { value: true });
 exports.selectPublicProjects = selectPublicProjects;
-var _fixtures = require("./fixtures");
-var _domains = require("./domains");
-var _permissions = require("./permissions");
-var _siteUrl = require("../site-url");
+exports.listPublicProjects = listPublicProjects;
+exports.getPublicProject = getPublicProject;
+exports.projectSearchText = projectSearchText;
+exports.filterProjects = filterProjects;
+const fixtures_1 = require("./fixtures");
+const domains_1 = require("./domains");
+const search_1 = require("./search");
+const permissions_1 = require("./permissions");
+const site_url_1 = require("../site-url");
 function selectPublicProjects(records) {
-  return records.filter(_permissions.isPublicProject).map(project => {
-    // Construct the public response explicitly, including nested records.
-    return {
-      id: project.id,
-      slug: project.slug,
-      title: project.title,
-      summary: project.summary,
-      field: project.field,
-      categories: project.categories,
-      tags: project.tags,
-      skills: project.skills,
-      progress: project.progress,
-      demo: project.demo,
-      featured: project.featured,
-      conceptView: project.conceptView && {
-        src: project.conceptView.src,
-        alt: project.conceptView.alt,
-        caption: project.conceptView.caption
-      },
-      cover: project.cover,
-      coverAlt: project.coverAlt,
-      caption: project.caption,
-      coverDocumentId: project.coverDocumentId,
-      problem: project.problem,
-      objectives: project.objectives,
-      requirements: project.requirements,
-      assumptions: project.assumptions,
-      method: project.method,
-      cad: project.cad,
-      analytical: project.analytical,
-      simulation: project.simulation,
-      optimization: project.optimization,
-      difficulties: project.difficulties,
-      tools: project.tools,
-      sourceReference: project.sourceReference,
-      plannedDeliverables: project.plannedDeliverables,
-      results: project.results,
-      validation: project.validation,
-      conclusion: project.conclusion,
-      completedOn: project.completedOn,
-      courses: project.courses.map(({
-        title,
-        semester,
-        code
-      }) => ({
-        title,
-        semester,
-        code
-      })),
-      files: project.files.filter(file => (0, _permissions.isPublicAttachment)(project, file)).map(({
-        id,
-        title,
-        publicUrl
-      }) => {
-        const url = (0, _siteUrl.tryParseUrl)(publicUrl);
-        return (url === null || url === void 0 ? void 0 : url.protocol) === "https:" && !url.username && !url.password ? {
-          id,
-          title,
-          publicUrl: url.href
-        } : {
-          id,
-          title
+    return records.filter(permissions_1.isPublicProject).map((project) => {
+        // Construct the public response explicitly, including nested records.
+        return {
+            id: project.id,
+            slug: project.slug,
+            title: project.title,
+            summary: project.summary,
+            field: project.field,
+            categories: project.categories,
+            tags: project.tags,
+            skills: project.skills,
+            progress: project.progress,
+            demo: project.demo,
+            featured: project.featured,
+            conceptView: project.conceptView && {
+                src: project.conceptView.src,
+                alt: project.conceptView.alt,
+                caption: project.conceptView.caption,
+            },
+            cover: project.cover,
+            coverAlt: project.coverAlt,
+            caption: project.caption,
+            coverDocumentId: project.coverDocumentId,
+            problem: project.problem,
+            objectives: project.objectives,
+            requirements: project.requirements,
+            assumptions: project.assumptions,
+            method: project.method,
+            cad: project.cad,
+            analytical: project.analytical,
+            simulation: project.simulation,
+            optimization: project.optimization,
+            difficulties: project.difficulties,
+            tools: project.tools,
+            sourceReference: project.sourceReference,
+            plannedDeliverables: project.plannedDeliverables,
+            results: project.results,
+            validation: project.validation,
+            conclusion: project.conclusion,
+            completedOn: project.completedOn,
+            courses: project.courses.map(({ title, semester, code }) => ({ title, semester, code })),
+            files: project.files.filter(file => (0, permissions_1.isPublicAttachment)(project, file)).map(({ id, title, publicUrl }) => {
+                const url = (0, site_url_1.tryParseUrl)(publicUrl);
+                return url?.protocol === "https:" && !url.username && !url.password
+                    ? { id, title, publicUrl: url.href }
+                    : { id, title };
+            }),
         };
-      })
-    };
-  });
+    });
 }
 function listPublicProjects() {
-  return selectPublicProjects(_fixtures.projectExamples);
+    return selectPublicProjects(fixtures_1.projectExamples);
 }
 function getPublicProject(slug) {
-  return listPublicProjects().find(project => project.slug === slug);
+    return listPublicProjects().find((project) => project.slug === slug);
 }
-const normalize = value => value.toLocaleLowerCase("fr").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[\s'’‐‑–—-]+/g, " ").trim();
+function projectSearchText(project) {
+    return [project.title, project.field, project.summary, ...project.tags, ...project.skills,
+        ...project.tools, ...project.categories.map(category => domains_1.domains[category])].join(" ");
+}
 function filterProjects(projects, query, domain) {
-  const search = normalize(query);
-  if (query.trim() && !search) return [];
-  return projects.filter(project => (!domain || project.categories.some(category => category === domain)) && normalize([project.title, project.field, project.summary, ...project.tags, ...project.skills, ...project.categories.map(category => _domains.domains[category])].join(" ")).includes(search));
+    const matches = (0, search_1.searchMatcher)(query);
+    return projects.filter((project) => (!domain || project.categories.some((category) => category === domain)) &&
+        matches(projectSearchText(project)));
 }
 
 },
@@ -4114,26 +4216,38 @@ function isPublicAttachment(parent, file) {
 },
 "lib/projects/search.ts":function(module,exports,require){
 "use strict";
-
-Object.defineProperty(exports, "__esModule", {
-  value: true
-});
+Object.defineProperty(exports, "__esModule", { value: true });
 exports.maxQueryLength = void 0;
+exports.searchMatcher = searchMatcher;
 exports.readProjectSearch = readProjectSearch;
-var _domains = require("./domains");
-const maxQueryLength = exports.maxQueryLength = 160;
+const domains_1 = require("./domains");
+exports.maxQueryLength = 160;
+function normalize(value) {
+    return value.toLocaleLowerCase("fr").normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[\s'’‐‑–—/.,_-]+/g, " ").trim()
+        .replace(/\bcb +(\d+)\b/g, "cb$1")
+        .replace(/\bsolid works\b/g, "solidworks");
+}
+function searchMatcher(query) {
+    const normalized = normalize(query);
+    if (!normalized)
+        return () => !query.trim();
+    const terms = normalized.split(" ");
+    return (text) => {
+        const index = normalize(text);
+        return terms.every(term => index.includes(term));
+    };
+}
 function readProjectSearch(params) {
-  const {
-    q = "",
-    domaine = ""
-  } = params;
-  const validQuery = typeof q === "string" && q.length <= maxQueryLength;
-  const validDomain = typeof domaine === "string" && (domaine === "" || Object.prototype.hasOwnProperty.call(_domains.domains, domaine));
-  return {
-    valid: validQuery && validDomain,
-    query: validQuery ? q : "",
-    domain: validDomain ? domaine : ""
-  };
+    const { q = "", domaine = "" } = params;
+    const validQuery = typeof q === "string" && q.length <= exports.maxQueryLength;
+    const validDomain = typeof domaine === "string" && (domaine === "" || Object.prototype.hasOwnProperty.call(domains_1.domains, domaine));
+    return {
+        valid: validQuery && validDomain,
+        query: validQuery ? q : "",
+        domain: validDomain ? domaine : "",
+    };
 }
 
 },
