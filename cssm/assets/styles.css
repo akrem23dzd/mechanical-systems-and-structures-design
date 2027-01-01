@@ -508,4 +508,12 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .hx12-links a {font-weight:650;line-height:1.5;overflow-wrap:anywhere;}
 .hx12-links a:first-child {background:var(--yellow);color:#10243e;padding:.65rem .9rem;border-radius:.4rem;text-decoration:none;}
 .hx12-links a:first-child:hover,.hx12-links a:first-child:focus-visible {text-decoration:underline;}
-.hx12-links + small {display:block;font-size:.86rem;line-height:1.55;}
+.hx12-links ~ small {display:block;font-size:.86rem;line-height:1.55;}
+
+.projects_record > .projects_methodLink, .projects_record > .projects_attachmentJump {
+  display: block;
+  width: fit-content;
+  margin: 1rem 0 0;
+}
+.projects_cardFigure { aspect-ratio: 2 / 1; background: var(--soft); }
+.projects_cardFigure img { height: 100%; object-fit: contain; }

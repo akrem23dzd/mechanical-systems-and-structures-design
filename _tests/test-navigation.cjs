@@ -119,6 +119,91 @@ async function test(browser) {
   await page.goBack();
   await page.getByRole('heading', { name: 'Semestre 10', exact: true }).waitFor();
 
+  // The previous page must show the query that actually produced its cards.
+  const go = async route => {
+    await page.goto(base + route);
+    await page.locator('main h1').waitFor();
+  };
+  const search = page.getByRole('searchbox');
+  const cards = () => page.locator('main article a').evaluateAll(as => as.map(a => a.pathname).sort());
+  const hx = 'projets/echangeur-thermique/';
+  await go('');
+  await page.locator('.project-row a[href$="/echangeur-thermique/"]').waitFor();
+  for (const [domain, route] of [['cao','conception-cao/'], ['simulation','simulation/']]) {
+    await go('projets/?domaine=' + domain);
+    const expected = await cards();
+    assert.ok(expected.includes(new URL(hx,base).pathname));
+    await go(route);
+    assert.deepEqual(await cards(), expected);
+  }
+  await go('projets/?q=CB300');
+  await search.fill('HX12');
+  await page.getByLabel('Domaine scientifique').selectOption('thermique');
+  await search.press('Enter');
+  await page.waitForURL(url => url.searchParams.get('q') === 'HX12');
+  await page.locator('article a[href$="/echangeur-thermique/"]').waitFor();
+  await page.goBack();
+  await page.locator('article a[href$="/soufflante-centrifuge-cb300/"]').waitFor();
+  assert.equal(await search.inputValue(),'CB300');
+  assert.equal(await page.getByLabel('Domaine scientifique').inputValue(),'');
+  await go('projets/?q=CSSM.8.5');
+  assert.deepEqual(await cards(), [new URL(hx,base).pathname]);
+
+  await go('documents/');
+  await search.fill('HX_RevB_AR.pdf');
+  const type = page.getByLabel('Type de projet');
+  await type.selectOption({label:'Étude en cours'});
+  await page.locator('.doc-list a.resource-link').click();
+  await page.locator('main h1').waitFor();
+  await page.goBack();
+  await page.locator('.doc-list a[href$="HX_RevB_AR.pdf"]').waitFor();
+  assert.equal(await search.inputValue(),'HX_RevB_AR.pdf');
+  assert.equal(await type.inputValue(),'Étude en cours');
+  assert.equal(await page.locator('.doc-list li').count(),1);
+  await page.getByRole('button',{name:'Effacer les filtres'}).click();
+  assert.equal(new URL(page.url()).search,'');
+  await page.reload();
+  await page.locator('.doc-list li').first().waitFor();
+  assert.equal(await search.inputValue(),'');
+  assert.equal(await type.inputValue(),'');
+
+  // Keep the simulation heading aligned after the previous stage gains a file.
+  let release;
+  const pending = new Promise(resolve => { release = resolve; });
+  await page.route('**/pieces-projets/echangeur-thermique/index.json', async route => {
+    await pending;
+    return route.fulfill({json:['cao/documents/echangeur-thermique.pdf']});
+  }, {times:1});
+  await go(hx + '#simulation');
+  const aligned = () => page.waitForFunction(() => {
+    const section = document.getElementById('simulation');
+    return Math.abs(section.getBoundingClientRect().top - parseFloat(getComputedStyle(section).scrollMarginTop)) < 3;
+  });
+  try {
+    await page.evaluate(() => document.fonts.ready);
+    await aligned();
+    await page.locator('figure a[href$="echangeur-thermique.pdf"]').waitFor();
+  } finally { release(); }
+  await page.locator('#cao a[href$="echangeur-thermique.pdf"]').waitFor();
+  await aligned();
+  await page.getByRole('link',{name:'Explorer le modèle 3D simplifié'}).click();
+  const modelName = page.locator('.model-notes h2');
+  await modelName.waitFor();
+  assert.equal(await modelName.innerText(),'Échangeur thermique');
+  await page.getByRole('button',{name:'Support mécanique',exact:true}).click();
+  await page.getByRole('link',{name:'Voir le projet'}).click();
+  await page.waitForURL(base+'projets/support-mecanique/');
+  await page.goBack();
+  await modelName.waitFor();
+  assert.equal(await modelName.innerText(),'Support mécanique');
+  await go('modeles-3d/?modele=inconnu');
+  assert.equal(await page.locator('.model-tabs [aria-pressed="true"]').count(),1);
+  await go('dashboard/');
+  await page.getByRole('button',{name:'Documents',exact:true}).click();
+  await page.reload();
+  await page.locator('#preview-panel a[href$="/documents/"]').waitFor();
+  console.log('History, filters, catalog, late attachments, 3D selection and dashboard passed.');
+
   const missing = await page.goto(base + 'page-absente/');
   assert.equal(missing.status(), 404);
   await page.getByRole('heading', { name: 'Page introuvable' }).waitFor();

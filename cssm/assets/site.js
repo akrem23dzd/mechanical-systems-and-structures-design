@@ -26,9 +26,9 @@ const views = {
     },
 };
 function ModelViewer({ models }) {
-    const [current, select] = (0, react_1.useState)(0);
-    const model = models[current];
-    return (0, jsx_runtime_1.jsxs)(jsx_runtime_1.Fragment, { children: [(0, jsx_runtime_1.jsx)("div", { role: "group", "aria-label": "Choix du mod\u00E8le", className: "model-tabs", children: models.map((item, i) => (0, jsx_runtime_1.jsx)("button", { type: "button", "aria-pressed": i === current, onClick: () => select(i), children: item.title }, item.slug)) }), (0, jsx_runtime_1.jsx)(Assembly, { model: model }, model.slug)] });
+    const [slug, select] = usePageOption("modele", models[0].slug, value => models.some(item => item.slug === value));
+    const model = models.find(item => item.slug === slug) || models[0];
+    return (0, jsx_runtime_1.jsxs)(jsx_runtime_1.Fragment, { children: [(0, jsx_runtime_1.jsx)("div", { role: "group", "aria-label": "Choix du mod\u00E8le", className: "model-tabs", children: models.map(item => (0, jsx_runtime_1.jsx)("button", { type: "button", "aria-pressed": item.slug === model.slug, onClick: () => select(item.slug), children: item.title }, item.slug)) }), (0, jsx_runtime_1.jsx)(Assembly, { model: model }, model.slug)] });
 }
 function Assembly({ model }) {
     const config = views[model.slug];
@@ -47,10 +47,15 @@ function Assembly({ model }) {
             cancelAnimationFrame(frame);
             frame = requestAnimationFrame(() => (0, geometry_1.renderMesh)(element, mesh, view, config.radius));
         };
-        const resize = new ResizeObserver(schedule);
-        resize.observe(element);
+        const resize = typeof ResizeObserver === "function" ? new ResizeObserver(schedule) : null;
+        if (resize) resize.observe(element);
+        else window.addEventListener("resize", schedule);
         schedule();
-        return () => { resize.disconnect(); cancelAnimationFrame(frame); };
+        return () => {
+            if (resize) resize.disconnect();
+            else window.removeEventListener("resize", schedule);
+            cancelAnimationFrame(frame);
+        };
     }, [mesh, view, config.radius]);
     function move(dx, dy, zoom = 0) {
         setView(prev => ({ yaw: prev.yaw + dx, pitch: prev.pitch + dy,
@@ -99,12 +104,12 @@ const link_1 = __importDefault(require("next/link"));
 const lucide_react_1 = require("lucide-react");
 const search_1 = require("@/lib/projects/search");
 function DocumentIndex({ documents }) {
-    const [term, setTerm] = (0, react_1.useState)("");
-    const [status, setStatus] = (0, react_1.useState)("");
+    const [term, setTerm] = usePageOption("q", "", value => value.length <= search_1.maxQueryLength);
+    const [status, setStatus] = usePageOption("type", "", value => documents.some(doc => doc.status === value));
     const matches = (0, search_1.searchMatcher)(term);
     const results = documents.filter(doc => (!status || doc.status === status) &&
-        matches(doc.title + " " + doc.keywords));
-    return (0, jsx_runtime_1.jsxs)(jsx_runtime_1.Fragment, { children: [(0, jsx_runtime_1.jsxs)("div", { role: "search", className: "doc-filters", children: [(0, jsx_runtime_1.jsxs)("label", { children: ["Rechercher un document", (0, jsx_runtime_1.jsx)("input", { type: "search", value: term, maxLength: search_1.maxQueryLength, placeholder: "Titre, projet ou logiciel\u2026", onChange: event => setTerm(event.target.value) })] }), (0, jsx_runtime_1.jsxs)("label", { children: ["Type de projet", (0, jsx_runtime_1.jsxs)("select", { value: status, onChange: event => setStatus(event.target.value), children: [(0, jsx_runtime_1.jsx)("option", { value: "", children: "Tous les projets" }), Array.from(new Set(documents.map(doc => doc.status))).map(label => (0, jsx_runtime_1.jsx)("option", { children: label }, label))] })] })] }), (0, jsx_runtime_1.jsxs)("div", { className: "doc-count", children: [(0, jsx_runtime_1.jsxs)("h2", { role: "status", children: [results.length, " document", results.length > 1 ? "s" : "", " PDF"] }), (term || status) && (0, jsx_runtime_1.jsx)("button", { type: "button", onClick: () => { setTerm(""); setStatus(""); }, children: "Effacer les filtres" })] }), results.length === 0 && (0, jsx_runtime_1.jsx)("p", { children: "Aucun document trouv\u00E9. Essayez un autre mot-cl\u00E9 ou \u00E9largissez la s\u00E9lection." }), (0, jsx_runtime_1.jsx)("ul", { className: "doc-list", children: results.map(doc => (0, jsx_runtime_1.jsxs)("li", { children: [(0, jsx_runtime_1.jsx)(lucide_react_1.FileText, { size: 26, "aria-hidden": "true" }), (0, jsx_runtime_1.jsxs)("div", { children: [(0, jsx_runtime_1.jsx)("span", { className: "resource-label", children: doc.status }), (0, jsx_runtime_1.jsx)("h3", { children: doc.title }), (0, jsx_runtime_1.jsx)(link_1.default, { className: "resource-link", href: "/projets/" + doc.slug, children: doc.project })] }), (0, jsx_runtime_1.jsxs)("a", { className: "pdf-open", href: doc.url, "aria-label": "Ouvrir le PDF · " + doc.title, target: "_blank", rel: "noopener noreferrer", children: ["Ouvrir le PDF ", (0, jsx_runtime_1.jsx)(lucide_react_1.ArrowUpRight, { size: 17, "aria-hidden": "true" })] })] }, doc.url)) })] });
+        matches([doc.title, doc.filename, doc.keywords, doc.status, "PDF"].join(" ")));
+    return (0, jsx_runtime_1.jsxs)(jsx_runtime_1.Fragment, { children: [(0, jsx_runtime_1.jsxs)("div", { role: "search", className: "doc-filters", children: [(0, jsx_runtime_1.jsxs)("label", { children: ["Rechercher un document", (0, jsx_runtime_1.jsx)("input", { type: "search", autoComplete: "off", value: term, maxLength: search_1.maxQueryLength, placeholder: "Titre, fichier, projet ou logiciel…", onChange: event => setTerm(event.target.value) })] }), (0, jsx_runtime_1.jsxs)("label", { children: ["Type de projet", (0, jsx_runtime_1.jsxs)("select", { autoComplete: "off", value: status, onChange: event => setStatus(event.target.value), children: [(0, jsx_runtime_1.jsx)("option", { value: "", children: "Tous les projets" }), Array.from(new Set(documents.map(doc => doc.status))).map(label => (0, jsx_runtime_1.jsx)("option", { children: label }, label))] })] })] }), (0, jsx_runtime_1.jsxs)("div", { className: "doc-count", children: [(0, jsx_runtime_1.jsxs)("h2", { role: "status", children: [results.length, " document", results.length > 1 ? "s" : "", " PDF"] }), (term || status) && (0, jsx_runtime_1.jsx)("button", { type: "button", onClick: () => { setTerm(""); setStatus(""); }, children: "Effacer les filtres" })] }), results.length === 0 && (0, jsx_runtime_1.jsx)("p", { children: "Aucun document trouv\u00E9. Essayez un autre mot-cl\u00E9 ou \u00E9largissez la s\u00E9lection." }), (0, jsx_runtime_1.jsx)("ul", { className: "doc-list", children: results.map(doc => (0, jsx_runtime_1.jsxs)("li", { children: [(0, jsx_runtime_1.jsx)(lucide_react_1.FileText, { size: 26, "aria-hidden": "true" }), (0, jsx_runtime_1.jsxs)("div", { children: [(0, jsx_runtime_1.jsx)("span", { className: "resource-label", children: doc.status }), (0, jsx_runtime_1.jsx)("h3", { children: doc.title }), (0, jsx_runtime_1.jsx)(link_1.default, { className: "resource-link", href: "/projets/" + doc.slug, children: doc.project })] }), (0, jsx_runtime_1.jsxs)("a", { className: "pdf-open", href: doc.url, "aria-label": "Ouvrir le PDF · " + doc.title, target: "_blank", rel: "noopener noreferrer", children: ["Ouvrir le PDF ", (0, jsx_runtime_1.jsx)(lucide_react_1.ArrowUpRight, { size: 17, "aria-hidden": "true" })] })] }, doc.url)) })] });
 }
 
 },
@@ -400,14 +405,20 @@ const skillCards = [{
 }, {
   icon: _lucideReact.Wrench,
   name: _domains.domains.fabrication,
+  href: "/projets?domaine=fabrication",
+  link: "Voir les projets associés",
   text: "Analyser une gamme de fabrication et le choix des procédés d’usinage."
 }, {
   icon: _lucideReact.Waves,
   name: _domains.domains.dynamique,
+  href: "/projets?domaine=dynamique",
+  link: "Voir les projets associés",
   text: "Décrire le mouvement d’un mécanisme et étudier sa réponse aux sollicitations."
 }, {
   icon: _lucideReact.Atom,
   name: _domains.domains.materiaux,
+  href: "/projets?domaine=materiaux",
+  link: "Voir les projets associés",
   text: "Comparer le comportement des matériaux selon le chargement et les conditions de service."
 }, {
   icon: _lucideReact.Thermometer,
@@ -418,10 +429,14 @@ const skillCards = [{
 }, {
   icon: _lucideReact.Code,
   name: _domains.domains.programmation,
+  href: "/projets?domaine=programmation",
+  link: "Voir les projets associés",
   text: "Formuler un problème de calcul et comparer les solutions selon des critères explicites."
 }, {
   icon: _lucideReact.Cpu,
   name: _domains.domains.robotique,
+  href: "/projets?domaine=robotique",
+  link: "Voir les projets associés",
   text: "Étudier les liaisons entre la cinématique, les actionneurs et la commande."
 }];
 function SkillsPage() {
@@ -483,7 +498,7 @@ function CadPage() {
     method: "Une \xE9tude de conception relie chaque choix de g\xE9om\xE9trie \xE0 une fonction, une liaison ou une contrainte de montage.",
     steps: ["Définir les fonctions et les interfaces entre les pièces.", "Construire la géométrie paramétrique et les liaisons.", "Examiner les interférences et préparer la mise en plan."],
     icon: /*#__PURE__*/(0, _jsxRuntime.jsx)(_lucideReact.Box, {}),
-    slugs: ["soufflante-centrifuge-cb300", "reducteur-a-engrenages"]
+    domain: "cao"
   });
 }
 
@@ -720,8 +735,12 @@ exports.metadata = {
     description: "Rechercher les plans et schémas des projets, ouvrir les PDF et retrouver chaque dossier technique.",
 };
 function DocumentsPage() {
+    const filename = url => {
+        const name = new URL(url).pathname.split("/").pop();
+        try { return decodeURIComponent(name); } catch { return name; }
+    };
     const documents = (0, catalog_1.listPublicProjects)().flatMap(project => project.files.flatMap(file => file.publicUrl && /\.pdf$/i.test(new URL(file.publicUrl).pathname) ? [{
-            url: file.publicUrl, title: file.title.replace(/\s*\(PDF\)$/i, ""),
+            url: file.publicUrl, filename: filename(file.publicUrl), title: file.title.replace(/\s*\(PDF\)$/i, ""),
             project: project.title, slug: project.slug, keywords: (0, catalog_1.projectSearchText)(project),
             status: project.demo ? "Démonstration" : project.progress === "proposé" ? "Sujet proposé" :
                 project.progress === "terminé" ? "Étude terminée" : "Étude en cours",
@@ -1038,12 +1057,7 @@ exports.metadata = {
 async function ProjectsPage({ searchParams }) {
     const { query, domain, valid } = (0, search_1.readProjectSearch)(await searchParams);
     const projects = valid ? (0, catalog_1.filterProjects)((0, catalog_1.listPublicProjects)(), query, domain) : [];
-    const ordered = [
-        ...projects.filter(p => !p.demo && p.progress !== "proposé"),
-        ...projects.filter(p => p.progress === "proposé"),
-        ...projects.filter(p => p.demo && p.progress !== "proposé"),
-    ];
-    return (0, jsx_runtime_1.jsxs)("main", { className: projects_module_css_1.default.page, children: [(0, jsx_runtime_1.jsxs)("header", { className: projects_module_css_1.default.intro, children: [(0, jsx_runtime_1.jsx)("span", { className: projects_module_css_1.default.eyebrow, children: "Portfolio technique" }), (0, jsx_runtime_1.jsx)("h1", { children: "Projets d\u2019ing\u00E9nierie" }), (0, jsx_runtime_1.jsx)("p", { children: "D\u00E9couvrez la soufflante CB300, les \u00E9tudes de d\u00E9monstration et les sujets propos\u00E9s en conception m\u00E9canique, simulation et programmation scientifique." }), (0, jsx_runtime_1.jsx)(link_1.default, { className: projects_module_css_1.default.methodLink, href: "/methodologie", children: "Consulter la m\u00E9thodologie des projets" })] }), (0, jsx_runtime_1.jsxs)("form", { className: projects_module_css_1.default.searchBar, role: "search", action: "/mechanical-systems-and-structures-design/cssm/projets/", children: [(0, jsx_runtime_1.jsxs)("label", { children: [(0, jsx_runtime_1.jsx)("span", { children: "Rechercher un projet" }), (0, jsx_runtime_1.jsxs)("span", { className: projects_module_css_1.default.searchInput, children: [(0, jsx_runtime_1.jsx)(lucide_react_1.Search, { "aria-hidden": true, size: 18 }), (0, jsx_runtime_1.jsx)("input", { name: "q", type: "search", placeholder: "Titre, logiciel, comp\u00E9tence\u2026", defaultValue: query, maxLength: search_1.maxQueryLength })] })] }), (0, jsx_runtime_1.jsxs)("label", { children: [(0, jsx_runtime_1.jsx)("span", { children: "Domaine scientifique" }), (0, jsx_runtime_1.jsxs)("select", { name: "domaine", defaultValue: domain, children: [(0, jsx_runtime_1.jsx)("option", { value: "", children: "Tous les domaines" }), Object.entries(domains_1.domains).map(([key, title]) => (0, jsx_runtime_1.jsx)("option", { value: key, children: title }, key))] })] }), (0, jsx_runtime_1.jsx)("button", { type: "submit", className: projects_module_css_1.default.primary, children: "Rechercher" })] }), (0, jsx_runtime_1.jsxs)("div", { className: projects_module_css_1.default.count, children: [(0, jsx_runtime_1.jsxs)("h2", { children: [projects.length, " ", projects.length > 1 ? "projets" : "projet"] }), (!valid || query || domain) && (0, jsx_runtime_1.jsx)(link_1.default, { href: "/projets", children: "Effacer les filtres" })] }), projects.length ? (0, jsx_runtime_1.jsx)("div", { className: projects_module_css_1.default.grid, children: ordered.map((project) => (0, jsx_runtime_1.jsx)(project_card_1.ProjectCard, { project: project }, project.id)) }) : (0, jsx_runtime_1.jsxs)("div", { className: projects_module_css_1.default.empty, children: [(0, jsx_runtime_1.jsx)(lucide_react_1.FilterX, { size: 32, "aria-hidden": true }), (0, jsx_runtime_1.jsx)("h3", { children: "Aucun projet pour cette recherche" }), (0, jsx_runtime_1.jsx)("p", { children: "Essayez un autre mot-cl\u00E9 ou consultez les autres domaines." }), (0, jsx_runtime_1.jsx)(link_1.default, { className: projects_module_css_1.default.textLink, href: "/projets", children: "Afficher tous les projets" })] })] });
+    return (0, jsx_runtime_1.jsxs)("main", { className: projects_module_css_1.default.page, children: [(0, jsx_runtime_1.jsxs)("header", { className: projects_module_css_1.default.intro, children: [(0, jsx_runtime_1.jsx)("span", { className: projects_module_css_1.default.eyebrow, children: "Portfolio technique" }), (0, jsx_runtime_1.jsx)("h1", { children: "Projets d\u2019ing\u00E9nierie" }), (0, jsx_runtime_1.jsx)("p", { children: "Explorez la soufflante CB300, l’échangeur thermique HX12, les démonstrations et les sujets proposés en mécanique et en simulation." }), (0, jsx_runtime_1.jsx)(link_1.default, { className: projects_module_css_1.default.methodLink, href: "/methodologie", children: "Consulter la m\u00E9thodologie des projets" })] }), (0, jsx_runtime_1.jsxs)("form", { className: projects_module_css_1.default.searchBar, role: "search", autoComplete: "off", action: "/mechanical-systems-and-structures-design/cssm/projets/", children: [(0, jsx_runtime_1.jsxs)("label", { children: [(0, jsx_runtime_1.jsx)("span", { children: "Rechercher un projet" }), (0, jsx_runtime_1.jsxs)("span", { className: projects_module_css_1.default.searchInput, children: [(0, jsx_runtime_1.jsx)(lucide_react_1.Search, { "aria-hidden": true, size: 18 }), (0, jsx_runtime_1.jsx)("input", { name: "q", type: "search", placeholder: "Titre, logiciel, code de matière…", defaultValue: query, maxLength: search_1.maxQueryLength })] })] }), (0, jsx_runtime_1.jsxs)("label", { children: [(0, jsx_runtime_1.jsx)("span", { children: "Domaine scientifique" }), (0, jsx_runtime_1.jsxs)("select", { name: "domaine", defaultValue: domain, children: [(0, jsx_runtime_1.jsx)("option", { value: "", children: "Tous les domaines" }), Object.entries(domains_1.domains).map(([key, title]) => (0, jsx_runtime_1.jsx)("option", { value: key, children: title }, key))] })] }), (0, jsx_runtime_1.jsx)("button", { type: "submit", className: projects_module_css_1.default.primary, children: "Rechercher" })] }), (0, jsx_runtime_1.jsxs)("div", { className: projects_module_css_1.default.count, children: [(0, jsx_runtime_1.jsxs)("h2", { children: [projects.length, " ", projects.length > 1 ? "projets" : "projet"] }), (!valid || query || domain) && (0, jsx_runtime_1.jsx)(link_1.default, { href: "/projets", children: "Effacer les filtres" })] }), projects.length ? (0, jsx_runtime_1.jsx)("div", { className: projects_module_css_1.default.grid, children: projects.map((project) => (0, jsx_runtime_1.jsx)(project_card_1.ProjectCard, { project: project }, project.id)) }) : (0, jsx_runtime_1.jsxs)("div", { className: projects_module_css_1.default.empty, children: [(0, jsx_runtime_1.jsx)(lucide_react_1.FilterX, { size: 32, "aria-hidden": true }), (0, jsx_runtime_1.jsx)("h3", { children: "Aucun projet pour cette recherche" }), (0, jsx_runtime_1.jsx)("p", { children: "Essayez un autre mot-cl\u00E9 ou consultez les autres domaines." }), (0, jsx_runtime_1.jsx)(link_1.default, { className: projects_module_css_1.default.textLink, href: "/projets", children: "Afficher tous les projets" })] })] });
 }
 
 },
@@ -1133,6 +1147,7 @@ async function ProjectPage({
   const objectives = project.objectives.filter(item => item.trim());
   const method = project.method.filter(item => item.trim());
   const planned = (_project$plannedDeliv = (_project$plannedDeliv2 = project.plannedDeliverables) === null || _project$plannedDeliv2 === void 0 ? void 0 : _project$plannedDeliv2.filter(item => item.trim())) !== null && _project$plannedDeliv !== void 0 ? _project$plannedDeliv : [];
+  const hasModel = require("@/lib/projects/geometry").modelSlugs.includes(project.slug);
   const dossierLinks = /*#__PURE__*/(0, _jsxRuntime.jsxs)(_jsxRuntime.Fragment, {
     children: [/*#__PURE__*/(0, _jsxRuntime.jsx)(_link.default, {
       className: styles.methodLink,
@@ -1142,6 +1157,10 @@ async function ProjectPage({
       className: styles.attachmentJump,
       href: "#pieces-jointes",
       children: drawing ? "Consulter les pièces jointes" : "Parcourir le dossier"
+    }), hasModel && (0, _jsxRuntime.jsx)(_link.default, {
+      className: styles.methodLink,
+      href: "/modeles-3d?modele=" + encodeURIComponent(project.slug),
+      children: "Explorer le modèle 3D simplifié"
     })]
   });
   // Keep expected outcomes separate from numerical results of ongoing studies.
@@ -1296,14 +1315,18 @@ async function ProjectPage({
             children: [
               (0, _jsxRuntime.jsx)("p", { children: (0, _jsxRuntime.jsx)("a", { href: location.pathname.split("/projets/")[0] + view.src, className: styles.textLink, target: "_blank", rel: "noopener noreferrer", children: "Agrandir la capture de la simulation" }) }),
               (0, _jsxRuntime.jsx)("div", { className: "hx12-links", children: annexes.map(file => (0, _jsxRuntime.jsx)("a", {
-                href: file.publicUrl, className: styles.textLink, download: file.id !== "hx12-rapport" ? true : undefined, children: file.title
+                href: file.publicUrl, className: styles.textLink, ...(file.id === "hx12-rapport" ? { target: "_blank", rel: "noopener noreferrer" } : { download: true }), children: file.title
               }, file.id)) }),
+              drawing && (0, _jsxRuntime.jsx)("p", { children: (0, _jsxRuntime.jsx)("a", {
+                href: drawing.publicUrl, className: styles.textLink, target: "_blank", rel: "noopener noreferrer", children: drawing.title
+              }) }),
               (0, _jsxRuntime.jsx)("small", { children: "Le ZIP contient l’étude et les résultats exportés. Pour animer les trajectoires, relancez le calcul dans Flow Simulation." })
             ]
           }) : drawing && /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
             children: /*#__PURE__*/(0, _jsxRuntime.jsx)("a", {
               className: styles.textLink,
               href: drawing.publicUrl,
+              target: "_blank", rel: "noopener noreferrer",
               children: project.demo || proposed ? "Ouvrir le schéma en PDF" : drawing.title
             })
           })]
@@ -1382,7 +1405,7 @@ function SimulationPage() {
     method: "Le choix du mod\xE8le d\xE9pend de la question pos\xE9e. Les hypoth\xE8ses, les conditions aux limites et la validation d\xE9terminent comment interpr\xE9ter un r\xE9sultat.",
     steps: ["Préciser la grandeur recherchée et les hypothèses physiques.", "Définir les matériaux, la discrétisation et les conditions aux limites.", "Contrôler la sensibilité du calcul et comparer avec une estimation indépendante."],
     icon: /*#__PURE__*/(0, _jsxRuntime.jsx)(_lucideReact.Activity, {}),
-    slugs: ["soufflante-centrifuge-cb300", "support-mecanique", "echangeur-thermique"]
+    domain: "simulation"
   });
 }
 
@@ -1430,7 +1453,7 @@ const domains = [{
   text: "Explorer les formes, les interfaces et les mouvements d’un mécanisme."
 }];
 function Home() {
-  const projects = (0, _catalog.listPublicProjects)();
+  const projects = (0, _catalog.listPublicProjects)().filter(project => project.featured);
   return /*#__PURE__*/(0, _jsxRuntime.jsxs)("main", {
     children: [/*#__PURE__*/(0, _jsxRuntime.jsx)("section", {
       className: "hero",
@@ -1856,7 +1879,7 @@ const sections = [{
   label: "Simulations",
   icon: _lucideReact.Activity,
   title: "Simulations numériques",
-  text: "Deux fiches de démonstration illustrent les approches mécanique et thermique.",
+  text: "Retrouvez les études et les sujets proposés en simulation mécanique et thermique.",
   href: "/simulation",
   action: "Consulter les études"
 }, {
@@ -1892,7 +1915,7 @@ function DashboardPreview({
   projects
 }) {
   var _sections$find;
-  const [active, setActive] = (0, _react.useState)("overview");
+  const [active, setActive] = usePageOption("section", "overview", value => sections.some(item => item.id === value));
   const selected = (_sections$find = sections.find(item => item.id === active)) !== null && _sections$find !== void 0 ? _sections$find : sections[0];
   const Icon = selected.icon;
   return /*#__PURE__*/(0, _jsxRuntime.jsxs)("div", {
@@ -1994,13 +2017,10 @@ function DomainPage({
   description,
   method,
   steps,
-  slugs,
+  domain,
   icon
 }) {
-  const projects = slugs.flatMap(slug => {
-    const project = (0, _catalog.getPublicProject)(slug);
-    return project ? [project] : [];
-  });
+  const projects = _catalog.filterProjects(_catalog.listPublicProjects(), "", domain);
   return /*#__PURE__*/(0, _jsxRuntime.jsxs)(_pageFrame.PageFrame, {
     section: title,
     title: title,
@@ -2489,6 +2509,19 @@ function ProjectDossier({
       return response.json();
     }).then(readPaths).then(items => {
       if (!controller.signal.aborted) {
+        // New files can shift an already present target to the next grid row.
+        // Respect manual scrolling and history restoration away from that section.
+        const active = _methodology.dossierStages.find(s => location.hash === "#" + s.id);
+        if (active && refresh === 0) {
+          const node = document.getElementById(active.id);
+          if (node) {
+            const margin = parseFloat(getComputedStyle(node).scrollMarginTop) || 0;
+            const top = node.getBoundingClientRect().top;
+            const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
+            if (Math.abs(top - margin) <= 2 || (atEnd && top > margin && top < window.innerHeight))
+              pendingStage.current = active.id;
+          }
+        }
         setPaths(items);
         setStatus("ready");
       }
@@ -2503,10 +2536,15 @@ function ProjectDossier({
 
   // Keep a missing destination through a failed or empty first request.
   (0, _react.useEffect)(() => {
-    const target = _methodology.dossierStages.find(s => location.hash === "#" + s.id);
-    pendingStage.current = target && !document.getElementById(target.id) ? target.id : null;
+    const trackStage = () => {
+      const target = _methodology.dossierStages.find(s => location.hash === "#" + s.id);
+      pendingStage.current = target && !document.getElementById(target.id) ? target.id : null;
+    };
+    trackStage();
+    window.addEventListener("hashchange", trackStage);
+    return () => window.removeEventListener("hashchange", trackStage);
   }, [slug]);
-  (0, _react.useEffect)(() => {
+  (0, _react.useLayoutEffect)(() => {
     const id = pendingStage.current;
     if (!id) return;
     const section = document.getElementById(id);
@@ -2607,13 +2645,14 @@ function ProjectDossier({
                 const [, group, ...parts] = path.split("/");
                 const name = parts.join(" / ");
                 const isImage = group === "images" && imageFormat.test(path);
-                const href = slug === "echangeur-thermique" ? location.pathname.split("/projets/")[0] + assetFolder + encoded :
-                  repository + (isImage ? "/blob/main/" : "/raw/refs/heads/main/") + sourceFolder + "/" + encoded;
+                const inline = isImage || /\.pdf$/i.test(path);
+                const download = /\.(csv|zip)$/i.test(path);
+                const href = inline || download ? location.pathname.split("/projets/")[0] + assetFolder + encoded :
+                  repository + "/raw/refs/heads/main/" + sourceFolder + "/" + encoded;
                 return /*#__PURE__*/(0, _jsxRuntime.jsx)("li", {
                   children: /*#__PURE__*/(0, _jsxRuntime.jsxs)("a", {
                     href: href,
-                    target: "_blank",
-                    rel: "noopener noreferrer",
+                    ...(download ? { download: true } : { target: "_blank", rel: "noopener noreferrer" }),
                     children: [isImage ? /*#__PURE__*/(0, _jsxRuntime.jsx)(FilePreview, {
                       src: assetFolder + encoded
                     }, refresh) : /*#__PURE__*/(0, _jsxRuntime.jsx)(_lucideReact.Paperclip, {
@@ -3701,13 +3740,16 @@ function selectPublicProjects(records) {
     });
 }
 function listPublicProjects() {
-    return selectPublicProjects(fixtures_1.projectExamples);
+    const rank = project => project.demo ? 2 : project.progress === "proposé" ? 1 : 0;
+    return selectPublicProjects(fixtures_1.projectExamples).sort((a, b) => rank(a) - rank(b));
 }
 function getPublicProject(slug) {
     return listPublicProjects().find((project) => project.slug === slug);
 }
 function projectSearchText(project) {
-    return [project.title, project.field, project.summary, ...project.tags, ...project.skills,
+    const status = project.demo ? "Démonstration" : project.progress === "proposé" ? "Projet proposé" :
+        project.progress === "terminé" ? "Projet terminé" : "Étude en cours";
+    return [project.title, project.field, project.summary, status, ...project.courses.map(course => course.code), ...project.tags, ...project.skills,
         ...project.tools, ...project.categories.map(category => domains_1.domains[category])].join(" ");
 }
 function filterProjects(projects, query, domain) {
@@ -4245,7 +4287,8 @@ function normalize(value) {
     return value.toLocaleLowerCase("fr").normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
         .replace(/[\s'’‐‑–—/.,_-]+/g, " ").trim()
-        .replace(/\bcb +(\d+)\b/g, "cb$1")
+        .replace(/\b(cb|hx) +(\d+)\b/g, "$1$2")
+        .replace(/\b(cssm|ist)\s*(\d+)\s+(\d+)\b/g, "$1$2.$3")
         .replace(/\bsolid works\b/g, "solidworks");
 }
 function searchMatcher(query) {
@@ -4255,7 +4298,8 @@ function searchMatcher(query) {
     const terms = normalized.split(" ");
     return (text) => {
         const index = normalize(text);
-        return terms.every(term => index.includes(term));
+        return terms.every(term => /^(?:cssm|ist)\d+\.\d+$/.test(term)
+            ? index.split(" ").includes(term) : index.includes(term));
     };
 }
 function readProjectSearch(params) {
@@ -20461,6 +20505,21 @@ const cache=new Map();
 const mount="/mechanical-systems-and-structures-design/cssm";
 const home="/zennoun-akram-mouiz/conception-des-systemes-et-structures-mecaniques";
 const query=new URLSearchParams(location.search);
+function usePageOption(key, fallback, accepts) {
+  const [value, setValue] = React.useState(() => {
+    const initial = new URLSearchParams(location.search).get(key);
+    return initial !== null && accepts(initial) ? initial : fallback;
+  });
+  function update(next) {
+    setValue(next);
+    const url = new URL(location.href);
+    if (next === fallback) url.searchParams.delete(key);
+    else url.searchParams.set(key, next);
+    try { history.replaceState(history.state, "", url); }
+    catch { /* Keep controls usable when history access is restricted. */ }
+  }
+  return [value, update];
+}
 const currentPath=location.pathname.slice(mount.length).replace(/\/index\.html$/, "/").replace(/\/$/,"")||home;
 const env={NODE_ENV:"production"};
 const process={env};
@@ -20515,6 +20574,10 @@ function revealFragment(content){
 }
 async function start(){
   
+  // A restored page can still contain the edits submitted on the next history entry.
+  if (currentPath === "/projets") window.addEventListener("pageshow", event => {
+    if (event.persisted) document.querySelector('form[role="search"]')?.reset();
+  });
   const {Header}=requireModule("components/shell/header"),{Footer}=requireModule("components/shell/footer");
   const project=currentPath.match(/^\/projets\/([^/]+)$/),file="app"+(project?"/projets/[slug]":currentPath)+"/page.tsx";
   let entry=Object.prototype.hasOwnProperty.call(factories,file)?requireModule(file):requireModule("app/not-found");
