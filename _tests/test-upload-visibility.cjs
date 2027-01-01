@@ -50,6 +50,9 @@ async function test(browser,width) {
       if (id === 'resultats' && page.url().includes('/soufflante-centrifuge-cb300/')) {
         assert.ok(ids.includes(id));
         assert.match(await page.locator('#resultats').innerText(), /49,80 %/);
+      } else if (page.url().includes('/echangeur-thermique/') && ['resultats','annexes'].includes(id)) {
+        assert.ok(ids.includes(id));
+        assert.match(await page.locator('#'+id).innerText(), id === 'resultats' ? /35,94 °C/ : /02_Echangeur_CFD/);
       } else assert.ok(!ids.includes(id),'Empty '+id+' on '+page.url());
     }
   }

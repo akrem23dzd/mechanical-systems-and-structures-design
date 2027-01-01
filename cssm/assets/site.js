@@ -414,7 +414,7 @@ const skillCards = [{
   name: _domains.domains.thermique,
   text: "Établir un bilan d’énergie et caractériser les transferts thermiques.",
   href: "/projets/echangeur-thermique",
-  link: "Voir l’exemple de l’échangeur"
+  link: "Voir l’étude de l’échangeur"
 }, {
   icon: _lucideReact.Code,
   name: _domains.domains.programmation,
@@ -805,7 +805,7 @@ exports.metadata = {
 function ModelsPage() {
     const projects = (0, catalog_1.listPublicProjects)();
     const models = geometry_1.modelSlugs.flatMap(slug => {
-        const project = projects.find(p => p.slug === slug && p.demo);
+        const project = projects.find(p => p.slug === slug && (p.demo || slug === "echangeur-thermique"));
         return project ? [{ slug, title: project.title, drawing: project.files.find(f => f.id === project.coverDocumentId)?.publicUrl }] : [];
     });
     return (0, jsx_runtime_1.jsx)(page_frame_1.PageFrame, { section: "Mod\u00E8les 3D", title: "Mod\u00E8les 3D", description: "Faites pivoter les assemblages pour comprendre le r\u00F4le de chaque pi\u00E8ce. Ces vues p\u00E9dagogiques sont simplifi\u00E9es et sans \u00E9chelle.", children: models.length ? (0, jsx_runtime_1.jsx)(model_viewer_1.ModelViewer, { models: models }) : (0, jsx_runtime_1.jsx)("p", { children: "Aucune d\u00E9monstration disponible." }) });
@@ -1129,6 +1129,7 @@ async function ProjectPage({
   const finished = project.progress === "terminé";
   const drawing = project.files.find(file => file.id === project.coverDocumentId && file.publicUrl);
   const annexes = project.files.filter(file => file.publicUrl && file.id !== project.coverDocumentId);
+  const isHX12 = project.slug === "echangeur-thermique";
   const objectives = project.objectives.filter(item => item.trim());
   const method = project.method.filter(item => item.trim());
   const planned = (_project$plannedDeliv = (_project$plannedDeliv2 = project.plannedDeliverables) === null || _project$plannedDeliv2 === void 0 ? void 0 : _project$plannedDeliv2.filter(item => item.trim())) !== null && _project$plannedDeliv !== void 0 ? _project$plannedDeliv : [];
@@ -1146,6 +1147,7 @@ async function ProjectPage({
   // Keep expected outcomes separate from numerical results of ongoing studies.
   const scope = !finished && (proposed || project.demo) && project.results.trim();
   const sections = {
+    livrables: isHX12 && (0, _jsxRuntime.jsx)("p", { children: "Les six pages du rapport en arabe détaillent les jeux, les bilans, la température du cuivre et la lecture des trajectoires dans Flow Simulation." }),
     presentation: project.problem.trim() && /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
       children: project.problem
     }),
@@ -1239,7 +1241,7 @@ async function ProjectPage({
     resultats: (finished || (!proposed && !project.demo)) && project.results.trim() && /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
       children: project.results
     }),
-    annexes: annexes.length > 0 && /*#__PURE__*/(0, _jsxRuntime.jsx)("ul", {
+    annexes: isHX12 ? (0, _jsxRuntime.jsx)("p", { children: "Extraire tout le ZIP dans un même dossier. Ouvrir 01_Echangeur_thermique.SLDASM pour le montage ou 02_Echangeur_CFD.SLDASM pour le calcul. Le ZIP contient sept fichiers de pièces, les deux assemblages, le STEP, quatre profils DXF, la définition de l’étude et les résultats exportés. Relancer le calcul pour générer le champ 1.fld et animer les trajectoires." }) : annexes.length > 0 && /*#__PURE__*/(0, _jsxRuntime.jsx)("ul", {
       children: annexes.map(file => /*#__PURE__*/(0, _jsxRuntime.jsx)("li", {
         children: /*#__PURE__*/(0, _jsxRuntime.jsx)("a", {
           className: styles.textLink,
@@ -1286,11 +1288,19 @@ async function ProjectPage({
           src: (_view$src = view === null || view === void 0 ? void 0 : view.src) !== null && _view$src !== void 0 ? _view$src : project.cover,
           alt: (_view$alt = view === null || view === void 0 ? void 0 : view.alt) !== null && _view$alt !== void 0 ? _view$alt : project.coverAlt,
           priority: true,
-          width: view ? 1086 : 960,
-          height: view ? 482 : 587,
+          width: isHX12 ? 1504 : view ? 1086 : 960,
+          height: isHX12 ? 562 : view ? 482 : 587,
           sizes: "(max-width: 700px) 94vw, (max-width: 1250px) 62vw, 760px"
         }), /*#__PURE__*/(0, _jsxRuntime.jsxs)("figcaption", {
-          children: [(_view$caption = view === null || view === void 0 ? void 0 : view.caption) !== null && _view$caption !== void 0 ? _view$caption : project.caption, drawing && /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
+          children: [(_view$caption = view === null || view === void 0 ? void 0 : view.caption) !== null && _view$caption !== void 0 ? _view$caption : project.caption, isHX12 ? (0, _jsxRuntime.jsxs)(_jsxRuntime.Fragment, {
+            children: [
+              (0, _jsxRuntime.jsx)("p", { children: (0, _jsxRuntime.jsx)("a", { href: location.pathname.split("/projets/")[0] + view.src, className: styles.textLink, target: "_blank", rel: "noopener noreferrer", children: "Agrandir la capture de la simulation" }) }),
+              (0, _jsxRuntime.jsx)("div", { className: "hx12-links", children: annexes.map(file => (0, _jsxRuntime.jsx)("a", {
+                href: file.publicUrl, className: styles.textLink, download: file.id !== "hx12-rapport" ? true : undefined, children: file.title
+              }, file.id)) }),
+              (0, _jsxRuntime.jsx)("small", { children: "Le ZIP contient l’étude et les résultats exportés. Pour animer les trajectoires, relancez le calcul dans Flow Simulation." })
+            ]
+          }) : drawing && /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
             children: /*#__PURE__*/(0, _jsxRuntime.jsx)("a", {
               className: styles.textLink,
               href: drawing.publicUrl,
@@ -2162,7 +2172,7 @@ function ProjectCard({ project }) {
     const Icon = project.categories[0] === "thermique" ? lucide_react_1.Waves :
         project.categories[0] === "structures" ? lucide_react_1.Workflow : lucide_react_1.Box;
     const view = project.conceptView;
-    return ((0, jsx_runtime_1.jsx)("article", { className: projects_module_css_1.default.card, children: (0, jsx_runtime_1.jsxs)(link_1.default, { href: `/projets/${project.slug}`, className: projects_module_css_1.default.cardLink, children: [(0, jsx_runtime_1.jsx)("div", { className: projects_module_css_1.default.cardFigure, children: (0, jsx_runtime_1.jsx)(image_1.default, { src: view?.src ?? project.cover, alt: view?.alt ?? project.coverAlt, width: view ? 1086 : 960, height: view ? 482 : 587, sizes: "(max-width: 730px) 95vw, (max-width: 960px) 48vw, 410px" }) }), (0, jsx_runtime_1.jsxs)("div", { className: projects_module_css_1.default.cardBody, children: [(0, jsx_runtime_1.jsxs)("div", { className: projects_module_css_1.default.cardMeta, children: [(0, jsx_runtime_1.jsxs)("span", { className: projects_module_css_1.default.field, children: [(0, jsx_runtime_1.jsx)(Icon, { size: 16, "aria-hidden": true }), project.field] }), project.progress === "proposé" ? (0, jsx_runtime_1.jsx)("span", { className: projects_module_css_1.default.demo, children: "Projet propos\u00E9" }) : (0, jsx_runtime_1.jsx)("span", { className: projects_module_css_1.default.demo, children: project.demo ? "Démonstration" : project.progress === "terminé" ? "Projet terminé" : "Étude en cours" })] }), (0, jsx_runtime_1.jsx)("h3", { children: project.title }), (0, jsx_runtime_1.jsx)("p", { children: project.summary }), (0, jsx_runtime_1.jsx)("ul", { className: "project-tools", "aria-label": "Outils du dossier", children: project.tools.map(tool => (0, jsx_runtime_1.jsx)("li", { children: tool }, tool)) })] })] }) }));
+    return ((0, jsx_runtime_1.jsx)("article", { className: projects_module_css_1.default.card, children: (0, jsx_runtime_1.jsxs)(link_1.default, { href: `/projets/${project.slug}`, className: projects_module_css_1.default.cardLink, children: [(0, jsx_runtime_1.jsx)("div", { className: projects_module_css_1.default.cardFigure, children: (0, jsx_runtime_1.jsx)(image_1.default, { src: view?.src ?? project.cover, alt: view?.alt ?? project.coverAlt, width: project.slug === "echangeur-thermique" ? 1504 : view ? 1086 : 960, height: project.slug === "echangeur-thermique" ? 562 : view ? 482 : 587, sizes: "(max-width: 730px) 95vw, (max-width: 960px) 48vw, 410px" }) }), (0, jsx_runtime_1.jsxs)("div", { className: projects_module_css_1.default.cardBody, children: [(0, jsx_runtime_1.jsxs)("div", { className: projects_module_css_1.default.cardMeta, children: [(0, jsx_runtime_1.jsxs)("span", { className: projects_module_css_1.default.field, children: [(0, jsx_runtime_1.jsx)(Icon, { size: 16, "aria-hidden": true }), project.field] }), project.progress === "proposé" ? (0, jsx_runtime_1.jsx)("span", { className: projects_module_css_1.default.demo, children: "Projet propos\u00E9" }) : (0, jsx_runtime_1.jsx)("span", { className: projects_module_css_1.default.demo, children: project.demo ? "Démonstration" : project.progress === "terminé" ? "Projet terminé" : "Étude en cours" })] }), (0, jsx_runtime_1.jsx)("h3", { children: project.title }), (0, jsx_runtime_1.jsx)("p", { children: project.summary }), (0, jsx_runtime_1.jsx)("ul", { className: "project-tools", "aria-label": "Outils du dossier", children: project.tools.map(tool => (0, jsx_runtime_1.jsx)("li", { children: tool }, tool)) })] })] }) }));
 }
 
 },
@@ -2597,7 +2607,8 @@ function ProjectDossier({
                 const [, group, ...parts] = path.split("/");
                 const name = parts.join(" / ");
                 const isImage = group === "images" && imageFormat.test(path);
-                const href = repository + (isImage ? "/blob/main/" : "/raw/refs/heads/main/") + sourceFolder + "/" + encoded;
+                const href = slug === "echangeur-thermique" ? location.pathname.split("/projets/")[0] + assetFolder + encoded :
+                  repository + (isImage ? "/blob/main/" : "/raw/refs/heads/main/") + sourceFolder + "/" + encoded;
                 return /*#__PURE__*/(0, _jsxRuntime.jsx)("li", {
                   children: /*#__PURE__*/(0, _jsxRuntime.jsxs)("a", {
                     href: href,
@@ -3884,36 +3895,44 @@ const projectExamples = exports.projectExamples = [{
   validation: "Contrôler l’équilibre entre charge et réactions. Comparer une grandeur de déplacement à une estimation analytique et tester sa stabilité au raffinement.",
   conclusion: "Un dossier de calcul devra préciser les hypothèses de contact et distinguer les concentrations physiques des singularités de modélisation."
 }, {
-  ...example,
-  courses: [course(8, "CSSM.8.5")],
   id: "9e72bd61-c0ac-4e78-a181-551c19c277ff",
-  ...illustratedProject("echangeur-thermique", "cao", "Coupe de l’échangeur"),
-  cad: "Repérer la calandre, le faisceau et les chicanes. Suivre séparément les trajets des deux fluides et identifier les dimensions qui déterminent la surface d’échange.",
-  analytical: "Écrire le bilan enthalpique de chaque courant et comparer les puissances cédée et reçue. Estimer la surface à partir d’un écart de température adapté à la configuration.",
-  simulation: "Le périmètre présenté repose sur le bilan thermique. Une extension numérique demanderait de définir les propriétés des fluides, les conditions d’entrée et les échanges aux parois.",
+  slug: "echangeur-thermique",
+  demo: false, featured: true, visibility: "public", status: "published", progress: "en cours", completedOn: null,
+  courses: [course(8, "CSSM.8.5")],
   title: "Échangeur thermique",
-  summary: "Identifier les deux circuits d’un échangeur à tubes pour établir leur bilan thermique.",
+  summary: "L’eau à 85 °C chauffe l’acétone de 10 à 35,94 °C dans 52 tubes en cuivre. La simulation de la révision B donne une puissance moyenne de 39,47 kW.",
   field: "Thermique",
-  categories: ["thermique", "simulation"],
-  tags: ["Transfert thermique", "Faisceau tubulaire"],
-  skills: ["Bilan énergétique", "Analyse des hypothèses"],
+  categories: ["thermique", "simulation", "cao"],
+  tags: ["HX12", "Échangeur de chaleur", "Eau", "Acétone", "CFD", "Faisceau tubulaire", "Calandre", "Transfert thermique", "Révision B", "Shell and tube heat exchanger"],
+  skills: ["Bilan énergétique", "Assemblage", "Vérification du maillage"],
+  tools: ["SOLIDWORKS 2023", "Flow Simulation"],
+  coverDocumentId: "echangeur-thermique-schema",
+  files: [
+    { id: "echangeur-thermique-schema", title: "Coupe de principe de l’échangeur (PDF)", visibility: "public", publicUrl: "https://akrem23dzd.github.io/mechanical-systems-and-structures-design/cssm/pieces-projets/echangeur-thermique/cao/documents/echangeur-thermique.pdf" },
+    { id: "hx12-revb", title: "Télécharger le projet SOLIDWORKS (ZIP, 5,4 Mo)", visibility: "public", publicUrl: "https://akrem23dzd.github.io/mechanical-systems-and-structures-design/cssm/pieces-projets/echangeur-thermique/annexes/documents/HX12-Revision-B.zip" },
+    { id: "hx12-rapport", title: "Rapport HX12 en arabe (PDF)", visibility: "public", publicUrl: "https://akrem23dzd.github.io/mechanical-systems-and-structures-design/cssm/pieces-projets/echangeur-thermique/livrables/documents/HX_RevB_AR.pdf" },
+    { id: "hx12-convergence", title: "Convergence des neuf objectifs (CSV)", visibility: "public", publicUrl: "https://akrem23dzd.github.io/mechanical-systems-and-structures-design/cssm/pieces-projets/echangeur-thermique/simulation/documents/HX12-Convergence-B.csv" }
+  ],
   conceptView: {
-    src: "/images/projets/echangeur-atelier.webp",
-    alt: "Échangeur à calandre bleue en coupe, avec un faisceau de tubes et des chicanes visibles.",
-    caption: "La coupe de la calandre bleue révèle le faisceau. Un fluide circule dans les tubes dorés, l’autre autour des tubes, guidé par les chicanes."
+    src: "/pieces-projets/echangeur-thermique/simulation/images/HX12_RevB_Flow.png",
+    alt: "Simulation HX12. L’acétone entre en haut à gauche, revient par les tubes inférieurs et se réchauffe au contact des parois. L’eau circule en rouge autour du faisceau.",
+    caption: "L’acétone entre en bleu en haut à gauche, tourne à droite et revient en turquoise par le bas. Les points rouges suivent l’eau chaude dans la calandre. La couleur indique la température du fluide."
   },
   cover: "/images/projets/echangeur.webp",
-  coverAlt: "Vue en coupe illustrative d’une enveloppe cylindrique contenant un faisceau de tubes parallèles.",
-  caption: "Coupe partielle d’un échangeur à faisceau tubulaire, géométrie illustrative.",
-  problem: "Comment relier les températures et débits des deux fluides à la puissance échangée, puis à la surface d’échange nécessaire ?",
-  objectives: ["Écrire le bilan de chaque fluide.", "Identifier le sens des écoulements.", "Isoler les données utiles à l’estimation du coefficient global."],
-  requirements: "Renseigner débits, températures d’entrée et de sortie, propriétés des fluides et pertes de charge admissibles.",
-  assumptions: "Le bilan proposé suppose un régime permanent, sans changement de phase ni échange de chaleur significatif avec l’extérieur.",
-  method: ["Tracer les circuits chaud et froid et fixer les conventions de signe.", "Comparer les deux bilans enthalpiques.", "Déterminer l’écart moyen de température adapté à la configuration puis estimer la surface d’échange."],
-  tools: ["Schéma de procédé", "Calcul thermique"],
-  results: "La coupe rend visible le faisceau de tubes et sa calandre. Les performances nécessitent des conditions de fonctionnement renseignées.",
-  validation: "Vérifier la conservation de l’énergie ainsi que le sens du transfert. Comparer la surface calculée à celle du faisceau envisagé.",
-  conclusion: "Le dossier peut ensuite intégrer les pertes de charge et l’encrassement pour confronter les choix thermiques et hydrauliques."
+  coverAlt: "Coupe de principe du faisceau de tubes et de la calandre.",
+  caption: "Cette coupe illustre le principe de circulation. Les dimensions de la révision B figurent dans le modèle SOLIDWORKS et les profils DXF.",
+  problem: "Quelle puissance l’eau peut-elle transmettre à l’acétone sans mélange des deux fluides ? Le faisceau sépare les circuits. Ses parois de cuivre conduisent la chaleur de l’eau vers l’acétone.",
+  objectives: ["Vérifier la séparation des deux circuits et l’alignement des tubes.", "Calculer la température de sortie de chaque fluide.", "Comparer la chaleur cédée par l’eau à celle reçue par l’acétone."],
+  requirements: "L’eau entre dans la calandre à 85 °C avec un débit de 1,8 kg/s. L’acétone entre dans les tubes à 10 °C avec un débit de 0,7 kg/s. La pression absolue imposée à chaque sortie vaut 101 325 Pa.",
+  assumptions: "Le calcul suppose un régime permanent et deux liquides sans changement de phase. Les liaisons entre les tubes et les plaques tubulaires sont supposées étanches.",
+  method: ["Contraindre les 27 esquisses et remplacer les blocages des deux assemblages par 66 contraintes de positionnement.", "Contrôler les interférences, les jeux et les volumes des deux circuits.", "Affecter les matériaux, recalculer les écoulements et comparer les bilans enthalpiques."],
+  cad: "L’acétone emprunte 26 tubes à l’aller et 26 au retour. Chaque tube de diamètre extérieur 22 mm a une paroi de 1 mm. Les quatre chicanes de diamètre 248 mm guident l’eau autour du faisceau. Le jeu radial nominal vaut 0,4 mm aux perçages et 1 mm contre la calandre.",
+  analytical: "La variation du débit d’enthalpie donne 39,54 kW cédés par l’eau et 39,40 kW reçus par l’acétone. L’écart entre ces deux puissances, rapporté à leur moyenne de 39,47 kW, vaut 0,36 %.",
+  simulation: "Le calcul conjugue la conduction dans les solides et la convection des deux liquides. Le maillage compte 421 807 cellules. Les neuf objectifs ont atteint leur critère de convergence à l’arrêt du calcul, après 274 itérations.",
+  results: "L’eau se refroidit de 85 à 79,77 °C. L’acétone passe de 10 à 35,94 °C. Ces températures de sortie sont pondérées par le débit. La température maximale des cellules d’acétone atteint 39,42 °C.",
+  validation: "Le contrôle géométrique confirme deux volumes fluides séparés et aucune interférence volumique. Par rapport à la géométrie, le maillage sous-estime le volume d’acétone de 5,08 % et surestime celui de l’eau de 5,22 %.",
+  difficulties: "La température du cuivre peut dépasser celle du liquide voisin. Au point le plus chaud des 8 736 relevés dans le cuivre, le milieu de la paroi atteint 83,26 °C et l’acétone située à 1 mm de la face interne atteint 26,20 °C.",
+  conclusion: "Le bilan énergétique est cohérent à l’échelle du modèle. Il reste à vérifier l’indépendance au maillage et le risque d’ébullition locale à la paroi. Les jeux et les assemblages demandent une validation avant fabrication."
 }, {
   ...proposal,
   coverDocumentId: "etau-schema",

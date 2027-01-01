@@ -12,6 +12,10 @@ const mount = '/mechanical-systems-and-structures-design/';
 const origin = 'https://portfolio.test';
 const drawing = 'cssm/pieces-projets/etau-mecanique/cao/';
 const reviewedAssets = new Map([
+  ['cssm/pieces-projets/echangeur-thermique/annexes/documents/HX12-Revision-B.zip', 'bc3e5385ca86a4c6c8acfed9d6dc2f963b6c12ad'],
+  ['cssm/pieces-projets/echangeur-thermique/simulation/images/HX12_RevB_Flow.png', 'f7e8682419e524454e05936c1631d518fd756924'],
+  ['cssm/pieces-projets/echangeur-thermique/livrables/documents/HX_RevB_AR.pdf', '716357d32b91c3636b06f22829255ea6c7cf7b4e'],
+  ['cssm/pieces-projets/echangeur-thermique/simulation/documents/HX12-Convergence-B.csv', 'fbe6258da2cfc51f07408cd52633a0c4cac3cdff'],
   ['cssm/pieces-projets/soufflante-centrifuge-cb300/cao/documents/soufflante-centrifuge-cb300.pdf', '2b9fcef78dded85b55d841c57d49b22ca8635032'],
   ['cssm/pieces-projets/reducteur-a-engrenages/cao/documents/reducteur-a-engrenages.pdf', '034618d69cbea1c161dbbd88cbae1003bf17e13f'],
   ['cssm/pieces-projets/support-mecanique/cao/documents/support-mecanique.pdf', '94461c41214beb87d9b022df27020cc3c4c730c5'],

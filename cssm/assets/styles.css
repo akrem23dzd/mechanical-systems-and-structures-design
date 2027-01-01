@@ -503,3 +503,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   .model-buttons { padding:.65rem .35rem; }
   .model-buttons button[aria-label] { width:40px; }
 }
+
+.hx12-links {display:flex;flex-wrap:wrap;align-items:center;gap:.65rem 1.2rem;margin:.9rem 0 .7rem;}
+.hx12-links a {font-weight:650;line-height:1.5;overflow-wrap:anywhere;}
+.hx12-links a:first-child {background:var(--yellow);color:#10243e;padding:.65rem .9rem;border-radius:.4rem;text-decoration:none;}
+.hx12-links a:first-child:hover,.hx12-links a:first-child:focus-visible {text-decoration:underline;}
+.hx12-links + small {display:block;font-size:.86rem;line-height:1.55;}

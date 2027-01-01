@@ -28,7 +28,7 @@ async function test(browser) {
   const main = page.locator('main');
   const go = async route => { await page.goto(base+route);await main.locator('h1').waitFor(); };
   await go('projets/');
-  for(const [q,count] of [['Abaqus',4],['SOLIDWORKS',4],['Python',5],['MATLAB',2],['NumPy',3],['CB-300',1],['CB 300',1],['Flow Simulation',1]]){
+  for(const [q,count] of [['Abaqus',4],['SOLIDWORKS',5],['Python',5],['MATLAB',2],['NumPy',3],['CB-300',1],['CB 300',1],['Flow Simulation',2],['HX12',1],['acetone',1]]){
     await page.getByRole('searchbox').fill(q);
     await page.getByRole('searchbox').press('Enter');
     await page.waitForURL(u=>u.searchParams.get('q')===q);
@@ -37,7 +37,7 @@ async function test(browser) {
   }
   await go('documents/');
   const links = main.locator('a[href$=".pdf"]');
-  assert.equal(await links.count(),11);
+  assert.equal(await links.count(),12);
   for (const href of await links.evaluateAll(as => as.map(a=>a.href))) {
     assert.equal(fs.readFileSync(file(href)).subarray(0,5).toString(),'%PDF-');
   }
@@ -48,7 +48,15 @@ async function test(browser) {
   await page.getByRole('searchbox').fill('GPS CB-300');
   assert.equal(await links.count(),1);
   await main.getByText('Effacer les filtres').click();
-  assert.equal(await links.count(),11);
+  assert.equal(await links.count(),12);
+  await go('projets/echangeur-thermique/');
+  assert.equal(await main.locator('.hx12-links a').count(),3);
+  assert.match(await main.innerText(),/39,47 kW/);
+  for (const href of await main.locator('.hx12-links a').evaluateAll(as => as.map(a=>a.href))) {
+    const data = fs.readFileSync(file(href));
+    assert.ok(data.length > 1000);
+    if(href.endsWith('.zip')) assert.equal(data.subarray(0,2).toString(),'PK');
+  }
   await go('modeles-3d/');
   const canvas = page.locator('canvas');
   async function pixels() {
